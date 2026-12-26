@@ -1,0 +1,91 @@
+﻿# ==========================================
+# THEERVU - Git Ignore Rules
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+*_credentials.json
+service-account*.json
+
+# Project reference documents - keep locally
+*.pdf
+
+# Local reference image
+/project name.png
+
+# Node.js dependencies
+node_modules/
+
+# Next.js and frontend build output
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated package and distribution files
+*.egg-info/
+wheels/
+pip-wheel-metadata/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# Local databases and database backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.backup
+
+# Supabase local temporary state
+supabase/.temp/
+
+# Docker local overrides
+docker-compose.override.yml
+compose.override.yml
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Playwright test output
+playwright-report/
+test-results/
+
+# Local environment and tool state
+.python-version.local
+.uv/
