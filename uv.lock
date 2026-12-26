@@ -1,0 +1,19 @@
+version = 1
+revision = 5
+requires-python = ">=3.13"
+
+[manifest]
+members = [
+    "theervu-api",
+    "theervu-worker",
+]
+
+[[package]]
+name = "theervu-api"
+version = "0.1.0"
+source = { virtual = "services/api" }
+
+[[package]]
+name = "theervu-worker"
+version = "0.1.0"
+source = { virtual = "services/worker" }

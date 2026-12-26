@@ -1,0 +1,9 @@
+[project]
+name = "theervu-worker"
+version = "0.1.0"
+description = "THEERVU background worker service"
+requires-python = ">=3.13"
+dependencies = []
+
+[tool.uv]
+package = false
