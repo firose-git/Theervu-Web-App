@@ -701,7 +701,7 @@ wheels = [
 [[package]]
 name = "theervu-api"
 version = "0.1.0"
-source = { virtual = "services/api" }
+source = { editable = "services/api" }
 dependencies = [
     { name = "alembic" },
     { name = "asyncpg" },
