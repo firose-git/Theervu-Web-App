@@ -35,3 +35,12 @@ python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
