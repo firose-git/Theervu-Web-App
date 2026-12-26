@@ -89,3 +89,6 @@ test-results/
 # Local environment and tool state
 .python-version.local
 .uv/
+
+# Local brand reference image
+/assets/brand/project name.png
