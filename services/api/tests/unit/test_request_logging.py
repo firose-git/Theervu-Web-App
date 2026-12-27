@@ -22,7 +22,7 @@ async def test_health_request_emits_structured_log(caplog) -> None:
         transport=transport,
         base_url="http://test",
     ) as client:
-        response = await client.get("/health")
+        response = await client.get("/health/live")
 
     request_records = [
         record

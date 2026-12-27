@@ -7,8 +7,18 @@ from theervu.api.application import application
 
 
 @pytest.mark.asyncio
-async def test_health_endpoint_returns_successful_response() -> None:
-    """Verify the health endpoint returns the expected service status."""
+@pytest.mark.parametrize(
+    ("endpoint", "check_name"),
+    [
+        ("/health/live", "liveness"),
+        ("/health/ready", "readiness"),
+    ],
+)
+async def test_health_endpoints_return_successful_responses(
+    endpoint: str,
+    check_name: str,
+) -> None:
+    """Verify that both health endpoints return their expected status."""
 
     transport = ASGITransport(app=application)
 
@@ -16,18 +26,19 @@ async def test_health_endpoint_returns_successful_response() -> None:
         transport=transport,
         base_url="http://test",
     ) as client:
-        response = await client.get("/health")
+        response = await client.get(endpoint)
 
     assert response.status_code == 200
     assert response.json() == {
         "status": "ok",
         "service": "theervu-api",
+        "check": check_name,
     }
 
 
 @pytest.mark.asyncio
 async def test_health_endpoint_returns_correlation_id() -> None:
-    """Verify that each response includes a correlation ID."""
+    """Verify that a health response includes a correlation ID."""
 
     transport = ASGITransport(app=application)
 
@@ -35,7 +46,7 @@ async def test_health_endpoint_returns_correlation_id() -> None:
         transport=transport,
         base_url="http://test",
     ) as client:
-        response = await client.get("/health")
+        response = await client.get("/health/live")
 
     correlation_id = response.headers.get("X-Correlation-ID")
 
@@ -54,8 +65,8 @@ async def test_separate_requests_receive_different_correlation_ids() -> None:
         transport=transport,
         base_url="http://test",
     ) as client:
-        first_response = await client.get("/health")
-        second_response = await client.get("/health")
+        first_response = await client.get("/health/live")
+        second_response = await client.get("/health/live")
 
     first_id = first_response.headers.get("X-Correlation-ID")
     second_id = second_response.headers.get("X-Correlation-ID")
