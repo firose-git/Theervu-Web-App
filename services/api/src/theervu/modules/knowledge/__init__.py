@@ -1,0 +1,1 @@
+"""THEERVU verified knowledge domain."""

@@ -67,6 +67,8 @@ temp/
 *.db
 *.dump
 *.backup
+.data/
+apps/web/.data/
 
 # Supabase local temporary state
 supabase/.temp/
@@ -92,3 +94,26 @@ test-results/
 
 # Local brand reference image
 /assets/brand/project name.png
+
+# THEERVU private and generated files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/.data/
+**/uploads/
+**/backup*/
+**/backups/
+**/.venv/
+**/node_modules/
+**/.next/
+**/dist/
+**/build/
+audit-reports/
+*.dump
+*.backup
+*.sqlite
+*.sqlite3
+*.db

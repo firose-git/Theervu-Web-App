@@ -1,0 +1,3 @@
+import { FeaturePage } from "@/components/pages/feature-page";
+export const metadata = { title: "How THEERVU works" };
+export default function Page() { return <FeaturePage title={"How THEERVU works"} description={"A guided process to describe your problem, organise evidence, confirm important facts and prepare possible next steps."} bullets={["Describe what happened in your own words.","Add relevant supporting documents when available.","Review and correct extracted facts before they are used.","Read guidance with its supporting sources.","Prepare a draft and decide yourself where to submit."]}/>; }

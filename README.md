@@ -522,6 +522,151 @@ THEERVU App/
 | `infra/deployment/` | Deployment resources |
 | `infra/monitoring/` | Monitoring and observability resources |
 
+
+
+**frontend folder struture**
+
+THEERVU App/
+│
+├── apps/
+│   └── web/                         # FRONTEND ONLY
+│       │
+│       ├── public/
+│       │   ├── images/
+│       │   │   ├── brand/
+│       │   │   ├── illustrations/
+│       │   │   └── icons/
+│       │   └── fonts/
+│       │
+│       ├── src/
+│       │   ├── app/
+│       │   │   ├── layout.tsx
+│       │   │   │
+│       │   │   ├── (public)/
+│       │   │   │   ├── layout.tsx
+│       │   │   │   ├── page.tsx
+│       │   │   │   ├── how-it-works/page.tsx
+│       │   │   │   ├── about/page.tsx
+│       │   │   │   ├── supported-issues/page.tsx
+│       │   │   │   ├── help/page.tsx
+│       │   │   │   ├── contact/page.tsx
+│       │   │   │   ├── privacy/page.tsx
+│       │   │   │   └── terms/page.tsx
+│       │   │   │
+│       │   │   ├── (auth)/
+│       │   │   │   ├── layout.tsx
+│       │   │   │   ├── login/page.tsx
+│       │   │   │   ├── register/page.tsx
+│       │   │   │   └── forgot-password/page.tsx
+│       │   │   │
+│       │   │   ├── (workspace)/
+│       │   │   │   └── app/
+│       │   │   │       ├── layout.tsx
+│       │   │   │       ├── page.tsx
+│       │   │   │       ├── problem/
+│       │   │   │       │   ├── start/page.tsx
+│       │   │   │       │   ├── describe/page.tsx
+│       │   │   │       │   ├── evidence/page.tsx
+│       │   │   │       │   ├── processing/page.tsx
+│       │   │   │       │   ├── review-facts/page.tsx
+│       │   │   │       │   ├── summary/page.tsx
+│       │   │   │       │   ├── resolution/page.tsx
+│       │   │   │       │   ├── evidence-checklist/page.tsx
+│       │   │   │       │   ├── complaint-preparation/page.tsx
+│       │   │   │       │   └── next-steps/page.tsx
+│       │   │       │       └── cases/
+│       │   │       │           ├── page.tsx
+│       │   │       │           └── [caseId]/page.tsx
+│       │   │
+│       │   ├── app/
+│       │   │   ├── (admin-auth)/
+│       │   │   │   └── admin/login/page.tsx
+│       │   │   └── (admin-workspace)/
+│       │   │       └── admin/
+│       │   │           ├── layout.tsx
+│       │   │           ├── page.tsx
+│       │   │           ├── users/page.tsx
+│       │   │           ├── cases/page.tsx
+│       │   │           ├── content/page.tsx
+│       │   │           ├── categories/page.tsx
+│       │   │           ├── knowledge-sources/page.tsx
+│       │   │           ├── resolution-rules/page.tsx
+│       │   │           ├── audit-logs/page.tsx
+│       │   │           └── staff-permissions/page.tsx
+│       │   │
+│       │   ├── components/
+│       │   │   ├── layout/
+│       │   │   │   ├── public-site-header.tsx
+│       │   │   │   ├── public-site-footer.tsx
+│       │   │   │   ├── public-site-shell.tsx
+│       │   │   │   ├── user-workspace-header.tsx
+│       │   │   │   ├── user-workspace-footer.tsx
+│       │   │   │   ├── user-workspace-shell.tsx
+│       │   │   │   ├── admin-sidebar.tsx
+│       │   │   │   └── admin-shell.tsx
+│       │   │   │
+│       │   │   ├── navigation/
+│       │   │   │   ├── main-navigation.tsx
+│       │   │   │   └── language-switcher.tsx
+│       │   │   │
+│       │   │   ├── chatbot/
+│       │   │   │   ├── assistant-launcher.tsx
+│       │   │   │   ├── assistant-window.tsx
+│       │   │   │   └── assistant-message.tsx
+│       │   │   │
+│       │   │   ├── carousel/
+│       │   │   │   ├── review-carousel.tsx
+│       │   │   │   └── carousel-controls.tsx
+│       │   │   │
+│       │   │   └── ui/
+│       │   │       ├── primary-button.tsx
+│       │   │       ├── form-field.tsx
+│       │   │       ├── loading-indicator.tsx
+│       │   │       └── error-message.tsx
+│       │   │
+│       │   ├── features/
+│       │   │   ├── authentication/
+│       │   │   ├── problem-intake/
+│       │   │   ├── evidence-management/
+│       │   │   ├── fact-review/
+│       │   │   ├── resolution-guidance/
+│       │   │   ├── complaint-preparation/
+│       │   │   ├── case-management/
+│       │   │   ├── admin-management/
+│       │   │   ├── chatbot/
+│       │   │   └── reviews/
+│       │   │
+│       │   ├── hooks/
+│       │   ├── lib/
+│       │   │   ├── api/
+│       │   │   ├── auth/
+│       │   │   ├── configuration/
+│       │   │   └── validation/
+│       │   │
+│       │   ├── messages/
+│       │   ├── providers/
+│       │   ├── styles/
+│       │   ├── types/
+│       │   └── utils/
+│       │
+│       ├── tests/
+│       │   ├── unit/
+│       │   ├── integration/
+│       │   └── e2e/
+│       │
+│       └── README.md
+│
+├── services/
+│   └── api/                          # BACKEND ONLY
+│
+├── packages/
+│   ├── contracts/                    # Shared API contracts
+│   └── api-client/                   # Generated/typed API client
+│
+└── docs/
+    ├── development/
+    └── decisions/
+
 **Folder ownership rule:** Put a file in the directory responsible for its primary purpose. Avoid placing business logic in frontend utility folders, API-specific code in shared packages, or database migration files in general-purpose scripts.
 
 ## 10. Documentation Organization

@@ -1,0 +1,3 @@
+export function AdminModulePage({ title, description }: { title: string; description: string }) {
+  return <><span className="eyebrow">ADMIN MODULE</span><h1 style={{fontSize:34}}>{title}</h1><p className="muted" style={{maxWidth:760,lineHeight:1.7}}>{description}</p><div className="admin-card" style={{marginTop:22}}><strong>Module interface prepared</strong><p className="muted">Live records and actions will be enabled only after staff authentication, role permissions, audit events and backend endpoints are connected.</p></div></>;
+}

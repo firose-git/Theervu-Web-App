@@ -1,0 +1,11 @@
+{
+  "brand": "THEERVU",
+  "tagline": "Every problem deserves a solution.",
+  "navigation": {
+    "howItWorks": "How it works",
+    "supportedIssues": "Supported issues",
+    "help": "Help",
+    "login": "Log in",
+    "register": "Get started"
+  }
+}

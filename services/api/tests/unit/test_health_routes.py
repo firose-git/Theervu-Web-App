@@ -29,11 +29,20 @@ async def test_health_endpoints_return_successful_responses(
         response = await client.get(endpoint)
 
     assert response.status_code == 200
-    assert response.json() == {
+    expected = {
         "status": "ok",
         "service": "theervu-api",
         "check": check_name,
     }
+    if endpoint == "/health/ready":
+        body = response.json()
+        assert body["status"] == "ok"
+        assert body["service"] == "theervu-api"
+        assert body["check"] == "readiness"
+        assert body["persistence_mode"] in {"postgresql", "local_sqlite_fallback"}
+        assert body["database"] in {"connected", "not_configured"}
+    else:
+        assert response.json() == expected
 
 
 @pytest.mark.asyncio
