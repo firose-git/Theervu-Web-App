@@ -117,3 +117,8 @@ audit-reports/
 *.sqlite
 *.sqlite3
 *.db
+# THEERVU local backup and generated files
+.theervu-backup-*/
+*.tsbuildinfo
+.env.backup-*
+*.bak
