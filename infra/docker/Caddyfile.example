@@ -1,0 +1,25 @@
+# Replace pilot.example.org with your approved domain before deploying.
+# Caddy automatically provisions and renews TLS (HTTPS) certificates.
+
+pilot.example.org {
+    encode gzip
+
+    handle /api/v1/* {
+        reverse_proxy api:8000
+    }
+
+    handle /health/* {
+        reverse_proxy api:8000
+    }
+
+    handle {
+        reverse_proxy web:3000
+    }
+
+    header {
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+}

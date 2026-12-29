@@ -1,0 +1,76 @@
+# THEERVU controlled pilot deployment template (Option A: India-region VPS + Docker Compose)
+# Do NOT commit real secrets. Provide all secret values via a host-only .env file outside Git.
+# NOT YET DEPLOYED — requires hosting, budget, domain, and credential rotation approval.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-theervu_pilot}
+      POSTGRES_USER: ${POSTGRES_USER:-theervu_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in host .env}
+    volumes:
+      - theervu_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-theervu_app} -d ${POSTGRES_DB:-theervu_pilot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      APP_ENV: production
+      LLM_PROVIDER: none
+      OCR_PROVIDER: none
+      EVIDENCE_STORAGE_DIR: /data/evidence
+    volumes:
+      - theervu_evidence:/data/evidence
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_BACKEND_ORIGIN: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+      - api
+
+volumes:
+  theervu_pgdata:
+  theervu_evidence:
+  caddy_data:
+  caddy_config:
