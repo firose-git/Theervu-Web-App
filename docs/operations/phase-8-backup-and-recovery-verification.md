@@ -44,3 +44,13 @@ dropdb -h 127.0.0.1 -p 5432 -U postgres theervu_restore_test
 
 - Designate one primary operator and one backup operator before pilot launch.
 - Backup failures must trigger an immediate operational alert and block new feature deployments until resolved.
+
+## 5. Pre-Deployment Script Audit (2026-12-30)
+
+Reviewed [backup_theervu_postgres.ps1](file:///c:/Users/HP/Desktop/THEERVU%20App/scripts/maintenance/backup_theervu_postgres.ps1):
+- **Verified controls:** Refuses `mehfil-db`; verifies `pg_dump` exists; refuses to overwrite an existing output file; uses PostgreSQL custom format (`-F c`); checks `$LASTEXITCODE`; passes no plaintext password on the command line (uses `PGPASSWORD` env / `.pgpass`).
+- **Recommended hardening (low risk, awaiting approval):**
+  1. Enforce an explicit allowlist regex (e.g., `^theervu_`) in addition to denying `mehfil-db`.
+  2. Assert output dump file exists and is non-empty (`(Get-Item $outFile).Length -gt 0`).
+  3. Add a scheduled off-host encrypted sync step and retention pruning on the pilot Linux host.
+- **No production or development backup/restore command was executed during this review.**

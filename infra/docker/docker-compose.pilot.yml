@@ -1,19 +1,29 @@
-# THEERVU controlled pilot deployment template (Option A: India-region VPS + Docker Compose)
-# Do NOT commit real secrets. Provide all secret values via a host-only .env file outside Git.
+# THEERVU controlled staging/pilot deployment template (Option A: India-region VPS + Docker Compose)
+# Do NOT commit real secrets. Provide all secret values via a host-only .env.staging file outside Git.
+# Before starting Caddy, copy Caddyfile.example -> Caddyfile and replace the hostname with your approved domain.
 # NOT YET DEPLOYED — requires hosting, budget, domain, and credential rotation approval.
+
+x-default-logging: &default-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "5"
 
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 1024m
+    cpus: "1.0"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-theervu_pilot}
+      POSTGRES_DB: ${POSTGRES_DB:-theervu_staging}
       POSTGRES_USER: ${POSTGRES_USER:-theervu_app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in host .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in host env file}
     volumes:
       - theervu_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-theervu_app} -d ${POSTGRES_DB:-theervu_pilot}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-theervu_app} -d ${POSTGRES_DB:-theervu_staging}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -23,10 +33,14 @@ services:
       context: ../..
       dockerfile: infra/docker/Dockerfile.api
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 768m
+    cpus: "1.0"
     env_file:
-      - ../../.env
+      - ${THEERVU_ENV_FILE:-../../.env.staging}
     environment:
       APP_ENV: production
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-theervu_app}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in host env file}@postgres:5432/${POSTGRES_DB:-theervu_staging}
       LLM_PROVIDER: none
       OCR_PROVIDER: none
       EVIDENCE_STORAGE_DIR: /data/evidence
@@ -47,7 +61,11 @@ services:
       dockerfile: infra/docker/Dockerfile.web
       args:
         NEXT_PUBLIC_API_BASE_URL: /api/v1
+        API_BACKEND_ORIGIN: http://api:8000
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 768m
+    cpus: "1.0"
     environment:
       NODE_ENV: production
       API_BACKEND_ORIGIN: http://api:8000
@@ -58,11 +76,19 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    logging: *default-logging
+    mem_limit: 256m
+    cpus: "0.5"
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: ${CADDYFILE_PATH:?Set CADDYFILE_PATH to a host-only Caddyfile copied from Caddyfile.example}
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind:
+          create_host_path: false
       - caddy_data:/data
       - caddy_config:/config
     depends_on:

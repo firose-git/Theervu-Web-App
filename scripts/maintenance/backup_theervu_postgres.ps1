@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Safe, non-destructive PostgreSQL logical backup script template for THEERVU.
-    Never overwrites existing backups, never touches mehfil-db, never commits dumps.
+    Enforces an explicit ^theervu_ database allowlist, refuses mehfil-db, never overwrites
+    existing backups, verifies non-empty output, and never commits dumps.
 
 .USAGE (Windows PowerShell 5.1)
     .\scripts\maintenance\backup_theervu_postgres.ps1 -DatabaseName theervu_dev -DbUser theervu_app -BackupDir C:\THEERVU_Backups
@@ -19,6 +20,10 @@ $ErrorActionPreference = "Stop"
 
 if ($DatabaseName -eq "mehfil-db") {
     throw "Refusing to access unrelated database 'mehfil-db'."
+}
+
+if ($DatabaseName -notmatch "^theervu_[a-z0-9_]+$") {
+    throw "Refusing to back up database '$DatabaseName': name must match '^theervu_[a-z0-9_]+$'."
 }
 
 if (-not (Get-Command pg_dump -ErrorAction SilentlyContinue)) {
@@ -40,4 +45,9 @@ if ($LASTEXITCODE -ne 0) {
     throw "pg_dump failed with exit code $LASTEXITCODE"
 }
 
-Write-Host "Backup completed successfully: $outFile"
+if (-not (Test-Path $outFile) -or (Get-Item $outFile).Length -le 0) {
+    throw "Backup verification failed: output file is missing or empty: $outFile"
+}
+
+$sizeBytes = (Get-Item $outFile).Length
+Write-Host "Backup completed and verified non-empty ($sizeBytes bytes): $outFile"

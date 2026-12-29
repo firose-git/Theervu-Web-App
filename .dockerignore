@@ -1,0 +1,77 @@
+# THEERVU root Docker ignore — keep secrets, local data, backups, and caches out of build context
+
+# Git metadata
+.git
+.gitignore
+.gitattributes
+.github
+
+# Environment files & secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets
+credentials
+*_credentials.json
+service-account*.json
+
+# Local data, evidence, databases & backups
+.data
+**/.data
+**/uploads
+**/backup*
+**/backups
+.theervu-backup-*
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.bak
+
+# Dependencies & build artifacts (reinstalled cleanly in Docker)
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+node_modules
+**/node_modules
+.next
+**/.next
+out
+dist
+build
+coverage
+*.tsbuildinfo
+
+# Logs, temporary files & test output
+*.log
+logs
+tmp
+temp
+*.tmp
+playwright-report
+test-results
+audit-reports
+
+# Docs & local reference assets not needed at runtime
+docs
+*.pdf
+/project name.png
+/assets/brand/project name.png
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+Desktop.ini
