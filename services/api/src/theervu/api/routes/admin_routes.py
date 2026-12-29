@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from theervu.api.dependencies.auth_dependencies import (
+    _extract_token,
+    admin_auth_rate_limiter,
     get_current_admin_claims,
     get_repository,
     require_admin_permission,
@@ -22,6 +24,7 @@ from theervu.core.security import (
     SessionClaims,
     create_signed_token,
     hash_password,
+    hash_token,
     validate_email,
     validate_password_strength,
     verify_env_admin_credentials,
@@ -29,7 +32,18 @@ from theervu.core.security import (
 )
 from theervu.modules.cases.models import CaseIntakeDetail, CaseRecord
 from theervu.modules.classification.models import IssueCategory
-from theervu.modules.identity.auth_repository import record_pg_audit
+from theervu.modules.identity.auth_repository import (
+    create_pg_auth_session,
+    get_user_by_email,
+    record_pg_audit,
+    revoke_pg_auth_session,
+)
+from theervu.modules.identity.models import (
+    IdentityRole,
+    IdentityUser,
+    IdentityUserProfile,
+    IdentityUserRole,
+)
 from theervu.modules.knowledge.models import KnowledgeRule
 from theervu.modules.operations.admin_repository import (
     create_pg_knowledge_source,
@@ -46,6 +60,7 @@ from theervu.modules.operations.admin_repository import (
     update_pg_knowledge_source_status,
     upsert_pg_site_settings,
 )
+from theervu.modules.operations.models import UserFeedback
 from theervu.modules.operations.notifications_repository import create_user_notification
 
 admin_router = APIRouter(prefix="/admin", tags=["Admin"])
@@ -121,15 +136,15 @@ class StaffCreateRequest(BaseModel):
 
 
 def _set_admin_cookie(response: Response, token: str, request: Request) -> None:
-    is_https = request.url.scheme == "https" or (
-        request.headers.get("x-forwarded-proto", "").split(",")[0].strip() == "https"
+    is_secure = (
+        application_settings.environment == "production" or request.url.scheme == "https"
     )
     response.set_cookie(
         key="theervu_admin_session",
         value=token,
         httponly=True,
         samesite="lax",
-        secure=is_https and application_settings.environment == "production",
+        secure=is_secure,
         max_age=60 * 60 * 24,
         path="/",
     )
@@ -143,6 +158,10 @@ async def admin_login(
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, Any]:
     """Authenticate an env-configured Super Admin or staff RBAC account."""
+
+    client_key = request.client.host if request.client else "unknown"
+    if not admin_auth_rate_limiter.allow(f"admin_login:{client_key}"):
+        raise HTTPException(status_code=429)
 
     try:
         email = validate_email(payload.email)
@@ -201,6 +220,13 @@ async def admin_login(
                     ttl_seconds=60 * 60 * 24,
                 )
                 _set_admin_cookie(response, token, request)
+                await create_pg_auth_session(
+                    db_session,
+                    user_id=uuid.UUID(staff_pg[0]),
+                    token_hash=hash_token(token),
+                    role_code=staff_pg[2],
+                    ttl_days=1,
+                )
                 await record_pg_audit(
                     db_session,
                     actor_type="admin",
@@ -294,21 +320,36 @@ async def admin_login(
 
 
 @admin_router.post("/auth/logout")
-def admin_logout(
+async def admin_logout(
     request: Request,
     response: Response,
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, bool]:
-    """Sign out of the admin session."""
+    """Sign out of the admin session, revoking DB-backed staff sessions when configured."""
 
+    session_factory = getattr(request.app.state, "database_session_factory", None)
+    raw_token = _extract_token(request, "theervu_admin_session")
     try:
-        claims = get_current_admin_claims(request)
-        repo.record_audit(
-            actor_type="admin",
-            actor_email=claims.email,
-            action="ADMIN_LOGOUT",
-            detail="Signed out of admin console",
-        )
+        claims = await get_current_admin_claims(request)
+        if session_factory is not None:
+            async with session_factory() as db_session:
+                if raw_token and claims.subject_id != "env-super-admin":
+                    await revoke_pg_auth_session(db_session, token_hash=hash_token(raw_token))
+                await record_pg_audit(
+                    db_session,
+                    actor_type="admin",
+                    actor_identifier=claims.email,
+                    action_code="ADMIN_LOGOUT",
+                    detail_summary="Signed out of admin console",
+                )
+                await db_session.commit()
+        else:
+            repo.record_audit(
+                actor_type="admin",
+                actor_email=claims.email,
+                action="ADMIN_LOGOUT",
+                detail="Signed out of admin console",
+            )
     except HTTPException:
         pass
     response.delete_cookie("theervu_admin_session", path="/")
@@ -904,21 +945,80 @@ async def admin_update_rule_status(
 
 
 @admin_router.get("/content")
-def admin_get_content(
+async def admin_get_content(
+    request: Request,
     claims: SessionClaims = Depends(require_admin_permission("admin:overview")),  # noqa: B008
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, Any]:
     _ = claims
+    session_factory = getattr(request.app.state, "database_session_factory", None)
+    if session_factory is not None:
+        async with session_factory() as db_session:
+            rows = (
+                await db_session.execute(
+                    select(UserFeedback).order_by(UserFeedback.created_at.desc()).limit(200)
+                )
+            ).scalars().all()
+            return {
+                "reviews": [
+                    {
+                        "id": str(r.user_feedback_id),
+                        "display_name": r.display_name,
+                        "context": r.context_label,
+                        "quote": r.quote_text,
+                        "rating": r.rating,
+                        "status": r.moderation_status,
+                        "created_at": r.created_at.isoformat(),
+                    }
+                    for r in rows
+                ]
+            }
     reviews = repo.execute_query("SELECT * FROM reviews ORDER BY created_at DESC")
     return {"reviews": reviews}
 
 
 @admin_router.patch("/content")
-def admin_moderate_review(
+async def admin_moderate_review(
     payload: ReviewPatchRequest,
+    request: Request,
     claims: SessionClaims = Depends(require_admin_permission("admin:reviews:moderate")),  # noqa: B008
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, Any]:
+    session_factory = getattr(request.app.state, "database_session_factory", None)
+    if session_factory is not None:
+        try:
+            fb_uuid = uuid.UUID(payload.id)
+        except ValueError as exc:
+            raise HTTPException(status_code=404) from exc
+        async with session_factory() as db_session:
+            fb = (
+                await db_session.execute(
+                    select(UserFeedback).where(UserFeedback.user_feedback_id == fb_uuid)
+                )
+            ).scalar_one_or_none()
+            if fb is None:
+                raise HTTPException(status_code=404)
+            fb.moderation_status = payload.status
+            await record_pg_audit(
+                db_session,
+                actor_type="admin",
+                actor_identifier=claims.email,
+                action_code="REVIEW_MODERATED",
+                detail_summary=f"{payload.id} -> {payload.status}",
+            )
+            await db_session.commit()
+            await db_session.refresh(fb)
+            return {
+                "review": {
+                    "id": str(fb.user_feedback_id),
+                    "display_name": fb.display_name,
+                    "context": fb.context_label,
+                    "quote": fb.quote_text,
+                    "rating": fb.rating,
+                    "status": fb.moderation_status,
+                    "created_at": fb.created_at.isoformat(),
+                }
+            }
     updated = repo.execute_write(
         "UPDATE reviews SET status = ? WHERE review_id = ?",
         (payload.status, payload.id),
@@ -1002,8 +1102,9 @@ async def admin_update_settings(
 
 
 @admin_router.post("/staff", status_code=201)
-def admin_create_staff(
+async def admin_create_staff(
     payload: StaffCreateRequest,
+    request: Request,
     claims: SessionClaims = Depends(require_admin_permission("admin:staff:manage")),  # noqa: B008
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, Any]:
@@ -1017,6 +1118,67 @@ def admin_create_staff(
             status_code=400,
             detail={"code": "VALIDATION_ERROR", "message": str(exc)},
         ) from exc
+
+    session_factory = getattr(request.app.state, "database_session_factory", None)
+    if session_factory is not None:
+        async with session_factory() as db_session:
+            if await get_user_by_email(db_session, email) is not None:
+                raise HTTPException(status_code=409)
+            role_obj = (
+                await db_session.execute(
+                    select(IdentityRole).where(IdentityRole.role_code == payload.role_code)
+                )
+            ).scalar_one_or_none()
+            if role_obj is None:
+                role_obj = IdentityRole(
+                    role_id=uuid.uuid4(),
+                    role_code=payload.role_code,
+                    role_name=payload.role_code.replace("_", " ").title(),
+                )
+                db_session.add(role_obj)
+                await db_session.flush()
+            user_uuid = uuid.uuid4()
+            db_session.add(
+                IdentityUser(
+                    user_id=user_uuid,
+                    auth_subject=f"staff:{user_uuid}",
+                    preferred_locale="en",
+                )
+            )
+            db_session.add(
+                IdentityUserProfile(
+                    user_profile_id=uuid.uuid4(),
+                    user_id=user_uuid,
+                    email=email,
+                    full_name=payload.full_name.strip(),
+                    password_hash=hash_password(payload.password),
+                    is_active=True,
+                    notification_preferences={},
+                )
+            )
+            db_session.add(
+                IdentityUserRole(
+                    user_role_id=uuid.uuid4(),
+                    user_id=user_uuid,
+                    role_id=role_obj.role_id,
+                )
+            )
+            await record_pg_audit(
+                db_session,
+                actor_type="admin",
+                actor_identifier=claims.email,
+                action_code="STAFF_CREATED",
+                detail_summary=f"{email} ({payload.role_code})",
+            )
+            await db_session.commit()
+            return {
+                "staff": {
+                    "id": str(user_uuid),
+                    "email": email,
+                    "full_name": payload.full_name.strip(),
+                    "role": payload.role_code,
+                }
+            }
 
     if repo.execute_one("SELECT user_id FROM users WHERE email = ?", (email,)):
         raise HTTPException(status_code=409)

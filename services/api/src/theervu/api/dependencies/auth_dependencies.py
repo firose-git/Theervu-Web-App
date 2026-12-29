@@ -13,11 +13,14 @@ from theervu.core.security import (
     SessionClaims,
     SlidingWindowRateLimiter,
     has_permission,
+    hash_token,
     verify_signed_token,
 )
 from theervu.modules.evidence.storage_adapter import LocalPrivateStorageAdapter
+from theervu.modules.identity.auth_repository import is_pg_auth_session_active
 
 auth_rate_limiter = SlidingWindowRateLimiter(max_requests=60, window_seconds=60)
+admin_auth_rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60)
 chat_rate_limiter = SlidingWindowRateLimiter(max_requests=40, window_seconds=60)
 
 
@@ -50,33 +53,52 @@ def _extract_token(request: Request, cookie_name: str) -> str | None:
     return request.cookies.get(cookie_name)
 
 
-def get_optional_user_claims(request: Request) -> SessionClaims | None:
+async def _is_session_active(request: Request, token: str, claims: SessionClaims) -> bool:
+    """Verify PostgreSQL session revocation status for DB-backed sessions."""
+
+    if claims.role == "guest" or claims.subject_id == "env-super-admin":
+        return True
+    session_factory = getattr(request.app.state, "database_session_factory", None)
+    if session_factory is None:
+        return True
+    async with session_factory() as db_session:
+        return await is_pg_auth_session_active(db_session, token_hash=hash_token(token))
+
+
+async def get_optional_user_claims(request: Request) -> SessionClaims | None:
     """Return authenticated user or guest claims when present, else None."""
 
     token = _extract_token(request, "theervu_user_session")
     claims = verify_signed_token(token)
-    if claims is None or claims.role not in {"user", "guest"}:
+    if claims is None or token is None or claims.role not in {"user", "guest"}:
+        return None
+    if not await _is_session_active(request, token, claims):
         return None
     return claims
 
 
-def get_current_user_claims(request: Request) -> SessionClaims:
+async def get_current_user_claims(request: Request) -> SessionClaims:
     """Require an authenticated registered user session."""
 
     token = _extract_token(request, "theervu_user_session")
     claims = verify_signed_token(token)
-    if claims is None or claims.role != "user":
+    if claims is None or token is None or claims.role != "user":
         raise HTTPException(
             status_code=401,
             detail={"code": "UNAUTHENTICATED", "message": "Please sign in first."},
         )
+    if not await _is_session_active(request, token, claims):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "SESSION_REVOKED", "message": "Session has ended. Please sign in."},
+        )
     return claims
 
 
-def get_current_actor_claims(request: Request) -> SessionClaims:
+async def get_current_actor_claims(request: Request) -> SessionClaims:
     """Require either a registered user or active guest session."""
 
-    claims = get_optional_user_claims(request)
+    claims = await get_optional_user_claims(request)
     if claims is None:
         raise HTTPException(
             status_code=401,
@@ -85,15 +107,20 @@ def get_current_actor_claims(request: Request) -> SessionClaims:
     return claims
 
 
-def get_current_admin_claims(request: Request) -> SessionClaims:
+async def get_current_admin_claims(request: Request) -> SessionClaims:
     """Require an authenticated staff/admin session."""
 
     token = _extract_token(request, "theervu_admin_session")
     claims = verify_signed_token(token)
-    if claims is None or claims.role not in ADMIN_ROLES:
+    if claims is None or token is None or claims.role not in ADMIN_ROLES:
         raise HTTPException(
             status_code=401,
             detail={"code": "ADMIN_UNAUTHENTICATED", "message": "Admin authentication required."},
+        )
+    if not await _is_session_active(request, token, claims):
+        raise HTTPException(
+            status_code=401,
+            detail={"code": "SESSION_REVOKED", "message": "Admin session has ended."},
         )
     return claims
 

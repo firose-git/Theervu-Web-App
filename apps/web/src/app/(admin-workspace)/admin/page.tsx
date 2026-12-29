@@ -8,13 +8,46 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { readStore } from "@/lib/server/store";
+import { fetchFastApiSSR } from "@/lib/server/fastapi-ssr";
 
 const STATUS_LABEL: Record<string, string> = {
+  draft: "Draft",
   submitted: "Submitted",
   in_review: "In review",
   needs_info: "Needs info",
+  guidance_ready: "Guidance ready",
+  prepared: "Prepared",
   resolved: "Resolved",
+  closed: "Closed",
+};
+
+type OverviewResponse = {
+  metrics?: {
+    total_users?: number;
+    total_cases?: number;
+    open_cases?: number;
+    resolved_cases?: number;
+    published_sources?: number;
+    active_rules?: number;
+    pending_reviews?: number;
+  };
+  recent_cases?: {
+    id?: string;
+    case_reference?: string;
+    title: string;
+    category?: string;
+    category_label?: string;
+    status: string;
+    created_at?: string;
+  }[];
+  recent_audit_logs?: {
+    id?: string;
+    audit_log_id?: string;
+    action: string;
+    actor_email: string;
+    detail: string;
+    created_at: string;
+  }[];
 };
 
 function buildLast7Days(createdDates: string[]) {
@@ -36,23 +69,41 @@ function buildLast7Days(createdDates: string[]) {
   return days;
 }
 
-export default function AdminDashboard() {
-  const store = readStore();
-  const totalCases = store.cases.length;
-  const resolvedCases = store.cases.filter((item) => item.status === "resolved").length;
-  const openCases = totalCases - resolvedCases;
+export default async function AdminDashboard() {
+  const overview = await fetchFastApiSSR<OverviewResponse>("/admin/overview");
+  const categoriesData = await fetchFastApiSSR<{
+    categories?: { id: string; name_en: string; category_code: string; active: boolean }[];
+  }>("/admin/categories");
+
+  const metrics = overview?.metrics ?? {};
+  const recentCases = overview?.recent_cases ?? [];
+  const recentLogs = overview?.recent_audit_logs ?? [];
+  const categories = categoriesData?.categories ?? [];
+
+  const totalUsers = metrics.total_users ?? 0;
+  const totalCases = metrics.total_cases ?? recentCases.length;
+  const resolvedCases =
+    metrics.resolved_cases ??
+    recentCases.filter((item) => item.status === "resolved" || item.status === "closed").length;
+  const openCases = metrics.open_cases ?? Math.max(0, totalCases - resolvedCases);
   const resolutionRate = totalCases > 0 ? Math.round((resolvedCases / totalCases) * 100) : 0;
 
-  const verifiedSources = store.knowledgeSources.filter((s) => s.status === "verified").length;
-  const activeRules = store.resolutionRules.filter((r) => r.status === "active").length;
-  const pendingReviews = store.reviews.filter((r) => r.status === "pending").length;
+  const publishedSources = metrics.published_sources ?? 0;
+  const activeRules = metrics.active_rules ?? 0;
+  const pendingReviews = metrics.pending_reviews ?? 0;
 
-  const trendDays = buildLast7Days(store.cases.map((c) => c.createdAt));
+  const trendDays = buildLast7Days(
+    recentCases.map((c) => c.created_at ?? "").filter(Boolean)
+  );
   const maxTrend = Math.max(1, ...trendDays.map((d) => d.count));
 
-  const categoryCounts = store.categories.map((cat) => ({
-    name: cat.name,
-    count: store.cases.filter((c) => c.category === cat.name).length,
+  const categoryCounts = categories.map((cat) => ({
+    name: cat.name_en,
+    count: recentCases.filter(
+      (c) =>
+        (c.category ?? c.category_label ?? "") === cat.category_code ||
+        (c.category ?? c.category_label ?? "") === cat.name_en
+    ).length,
     active: cat.active,
   }));
   const maxCat = Math.max(1, ...categoryCounts.map((c) => c.count));
@@ -80,7 +131,7 @@ export default function AdminDashboard() {
             <span className="metric-label">Registered users</span>
             <span className="metric-icon"><Users size={16} /></span>
           </div>
-          <strong className="metric-value">{store.users.length}</strong>
+          <strong className="metric-value">{totalUsers}</strong>
           <small className="metric-sub">Sanitised active accounts</small>
         </div>
 
@@ -171,21 +222,21 @@ export default function AdminDashboard() {
           <span className="metric-icon"><BookOpen size={17} /></span>
           <div>
             <strong>Knowledge sources</strong>
-            <p className="muted">{verifiedSources} verified · {store.knowledgeSources.length} total</p>
+            <p className="muted">{publishedSources} published</p>
           </div>
         </Link>
         <Link href="/admin/resolution-rules" className="admin-card mini-module-card">
           <span className="metric-icon"><Scale size={17} /></span>
           <div>
             <strong>Resolution rules</strong>
-            <p className="muted">{activeRules} active · {store.resolutionRules.length} total</p>
+            <p className="muted">{activeRules} active</p>
           </div>
         </Link>
         <Link href="/admin/content" className="admin-card mini-module-card">
           <span className="metric-icon"><CheckCircle2 size={17} /></span>
           <div>
             <strong>Content &amp; reviews</strong>
-            <p className="muted">{pendingReviews} pending · {store.reviews.length} total</p>
+            <p className="muted">{pendingReviews} pending</p>
           </div>
         </Link>
       </div>
@@ -197,7 +248,7 @@ export default function AdminDashboard() {
             <h2>Recent cases</h2>
             <Link className="text-link" href="/admin/cases">Manage all</Link>
           </div>
-          {store.cases.length === 0 ? (
+          {recentCases.length === 0 ? (
             <p className="muted">No cases submitted yet. Cases created by users appear here live.</p>
           ) : (
             <div className="table-wrap">
@@ -211,11 +262,11 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {store.cases.slice(0, 6).map((item) => (
-                    <tr key={item.id}>
-                      <td className="notranslate" translate="no">{item.id}</td>
+                  {recentCases.slice(0, 6).map((item, idx) => (
+                    <tr key={item.id ?? item.case_reference ?? idx}>
+                      <td className="notranslate" translate="no">{item.id ?? item.case_reference}</td>
                       <td>{item.title}</td>
-                      <td>{item.category}</td>
+                      <td>{item.category ?? item.category_label}</td>
                       <td>
                         <span className={`status-badge ${item.status}`}>
                           {STATUS_LABEL[item.status] ?? item.status}
@@ -234,15 +285,15 @@ export default function AdminDashboard() {
             <h2>Audit activity</h2>
             <Link className="text-link" href="/admin/audit-logs">Full log</Link>
           </div>
-          {store.auditLogs.length === 0 ? (
+          {recentLogs.length === 0 ? (
             <p className="muted">No activity recorded yet.</p>
           ) : (
             <ul className="activity-list">
-              {store.auditLogs.slice(0, 6).map((log) => (
-                <li key={log.id}>
+              {recentLogs.slice(0, 6).map((log, idx) => (
+                <li key={log.id ?? log.audit_log_id ?? idx}>
                   <strong className="notranslate" translate="no">{log.action}</strong>
-                  <span className="notranslate" translate="no">{log.actorEmail} · {log.detail}</span>
-                  <small>{new Date(log.createdAt).toLocaleString()}</small>
+                  <span className="notranslate" translate="no">{log.actor_email} · {log.detail}</span>
+                  <small>{new Date(log.created_at).toLocaleString()}</small>
                 </li>
               ))}
             </ul>

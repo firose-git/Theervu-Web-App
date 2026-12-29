@@ -1,10 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import type { CategoryItem } from "@/lib/server/store";
+import { PauseCircle, Plus } from "lucide-react";
 
-export function AdminCategoriesManager({ initialItems }: { initialItems: CategoryItem[] }) {
+export type AdminCategoryRow = {
+  id: string;
+  category_code: string;
+  name_en: string;
+  name_ta: string;
+  jurisdiction_code: string;
+  active: boolean;
+};
+
+export function AdminCategoriesManager({ initialItems }: { initialItems: AdminCategoryRow[] }) {
   const [items, setItems] = useState(initialItems);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -20,29 +28,47 @@ export function AdminCategoriesManager({ initialItems }: { initialItems: Categor
       body: JSON.stringify({ name_en: name, description }),
     });
     const data = await res.json();
-    if (!res.ok) return setFeedback(data.error ?? "Unable to add category.");
-    setItems((prev) => [data.category, ...prev]);
+    if (!res.ok) {
+      const msg =
+        typeof data.error === "string"
+          ? data.error
+          : data.error?.message ?? "Unable to add category.";
+      return setFeedback(msg);
+    }
+    const created: AdminCategoryRow = {
+      id: data.category.id,
+      category_code: data.category.category_code ?? "",
+      name_en: data.category.name_en,
+      name_ta: data.category.name_ta ?? data.category.name_en,
+      jurisdiction_code: data.category.jurisdiction_code ?? "IN-TN",
+      active: Boolean(data.category.active),
+    };
+    setItems((prev) => [created, ...prev]);
     setName("");
     setDescription("");
-    setFeedback(`Added "${data.category.name}".`);
+    setFeedback(`Added "${created.name_en}".`);
   }
 
-  async function toggleActive(item: CategoryItem) {
+  async function setActiveState(item: AdminCategoryRow, nextActive: boolean) {
+    setFeedback(null);
     const res = await fetch("/api/v1/admin/categories", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ id: item.id, active: !item.active }),
+      body: JSON.stringify({ id: item.id, active: nextActive }),
     });
-    if (!res.ok) return;
     const data = await res.json();
-    setItems((prev) => prev.map((c) => (c.id === item.id ? data.category : c)));
-  }
-
-  async function remove(id: string) {
-    const res = await fetch(`/api/admin/categories?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    if (!res.ok) return;
-    setItems((prev) => prev.filter((c) => c.id !== id));
+    if (!res.ok) {
+      const msg =
+        typeof data.error === "string"
+          ? data.error
+          : data.error?.message ?? "Unable to update category.";
+      return setFeedback(msg);
+    }
+    const updatedActive = data.category ? Boolean(data.category.active) : Boolean(data.active);
+    setItems((prev) =>
+      prev.map((c) => (c.id === item.id ? { ...c, active: updatedActive } : c))
+    );
   }
 
   return (
@@ -57,21 +83,33 @@ export function AdminCategoriesManager({ initialItems }: { initialItems: Categor
         <div className="table-wrap">
           <table className="data-table">
             <thead>
-              <tr><th>Category</th><th>Description</th><th>Status</th><th>Action</th></tr>
+              <tr><th>Category</th><th>Code</th><th>Jurisdiction</th><th>Status</th><th>Action</th></tr>
             </thead>
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td><strong>{item.name}</strong></td>
-                  <td>{item.description}</td>
+                  <td><strong>{item.name_en}</strong></td>
+                  <td className="notranslate" translate="no"><code>{item.category_code}</code></td>
+                  <td className="notranslate" translate="no">{item.jurisdiction_code}</td>
                   <td>
-                    <button type="button" className={`status-badge toggle-badge ${item.active ? "resolved" : "needs_info"}`} onClick={() => toggleActive(item)}>
+                    <button
+                      type="button"
+                      className={`status-badge toggle-badge ${item.active ? "resolved" : "needs_info"}`}
+                      onClick={() => setActiveState(item, !item.active)}
+                    >
                       {item.active ? "Active" : "Paused"}
                     </button>
                   </td>
                   <td>
-                    <button type="button" className="icon-danger-btn" onClick={() => remove(item.id)} aria-label={`Delete ${item.name}`}>
-                      <Trash2 size={14} />
+                    <button
+                      type="button"
+                      className="icon-danger-btn"
+                      onClick={() => setActiveState(item, false)}
+                      disabled={!item.active}
+                      aria-label={`Pause ${item.name_en}`}
+                      title="Deactivate category (preserves audit history)"
+                    >
+                      <PauseCircle size={14} />
                     </button>
                   </td>
                 </tr>

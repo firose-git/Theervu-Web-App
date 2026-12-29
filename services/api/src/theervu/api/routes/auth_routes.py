@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
 from theervu.api.dependencies.auth_dependencies import (
+    _extract_token,
     auth_rate_limiter,
     get_current_user_claims,
     get_repository,
@@ -39,6 +40,7 @@ from theervu.modules.identity.auth_repository import (
     get_user_by_id,
     record_pg_audit,
     register_pg_user,
+    revoke_pg_auth_session,
     sanitize_pg_user,
 )
 from theervu.modules.identity.models import (
@@ -90,15 +92,15 @@ class GuestConvertRequest(BaseModel):
 
 
 def _set_user_cookie(response: Response, token: str, request: Request) -> None:
-    is_https = request.url.scheme == "https" or (
-        request.headers.get("x-forwarded-proto", "").split(",")[0].strip() == "https"
+    is_secure = (
+        application_settings.environment == "production" or request.url.scheme == "https"
     )
     response.set_cookie(
         key="theervu_user_session",
         value=token,
         httponly=True,
         samesite="lax",
-        secure=is_https and application_settings.environment == "production",
+        secure=is_secure,
         max_age=60 * 60 * 24 * 7,
         path="/",
     )
@@ -353,19 +355,22 @@ async def logout_user(
     response: Response,
     repo: LocalRelationalRepository = Depends(get_repository),  # noqa: B008
 ) -> dict[str, bool]:
-    """Clear the user session cookie."""
+    """Revoke active PostgreSQL session (when configured) and clear user session cookie."""
 
     session_factory = getattr(request.app.state, "database_session_factory", None)
+    raw_token = _extract_token(request, "theervu_user_session")
     try:
-        claims = get_current_user_claims(request)
+        claims = await get_current_user_claims(request)
         if session_factory is not None:
             async with session_factory() as db_session:
+                if raw_token:
+                    await revoke_pg_auth_session(db_session, token_hash=hash_token(raw_token))
                 await record_pg_audit(
                     db_session,
                     actor_type="user",
                     actor_identifier=claims.email,
                     action_code="USER_LOGOUT",
-                    detail_summary="Signed out of workspace",
+                    detail_summary="Signed out of workspace and revoked session",
                 )
                 await db_session.commit()
         else:

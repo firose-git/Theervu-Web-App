@@ -1,15 +1,19 @@
-import { AdminContentManager } from "@/components/admin/admin-content-manager";
-import { readStore } from "@/lib/server/store";
+import {
+  AdminContentManager,
+  type AdminReviewRow,
+} from "@/components/admin/admin-content-manager";
+import { fetchFastApiSSR } from "@/lib/server/fastapi-ssr";
 
-export default function AdminContentPage() {
-  const store = readStore();
+export default async function AdminContentPage() {
+  const data = await fetchFastApiSSR<{ reviews: AdminReviewRow[] }>("/admin/content");
+  const reviews = data?.reviews ?? [];
   return (
     <>
       <span className="eyebrow">WEBSITE CONTENT</span>
       <h1 className="page-title">Content &amp; pending reviews</h1>
       <p className="muted">Moderate user feedback before publication. Unapproved entries stay hidden from the public site.</p>
       <div className="section-gap">
-        <AdminContentManager initialReviews={store.reviews} />
+        <AdminContentManager initialReviews={reviews} />
       </div>
     </>
   );

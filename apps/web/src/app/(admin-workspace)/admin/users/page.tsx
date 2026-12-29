@@ -1,11 +1,17 @@
-import { readStore, sanitizeUser } from "@/lib/server/store";
+import { fetchFastApiSSR } from "@/lib/server/fastapi-ssr";
 
-export default function AdminUsersPage() {
-  const store = readStore();
-  const users = store.users.map((user) => {
-    const count = store.cases.filter((item) => item.userId === user.id).length;
-    return sanitizeUser(user, count);
-  });
+type FastApiAdminUser = {
+  id?: string;
+  user_id?: string;
+  full_name: string;
+  email: string;
+  case_count: number;
+  created_at: string;
+};
+
+export default async function AdminUsersPage() {
+  const data = await fetchFastApiSSR<{ users: FastApiAdminUser[] }>("/admin/users");
+  const users = data?.users ?? [];
 
   return (
     <>
@@ -30,12 +36,12 @@ export default function AdminUsersPage() {
                 </tr>
               </thead>
               <tbody>
-                {users.map((user) => (
-                  <tr key={user.id}>
-                    <td>{user.fullName}</td>
+                {users.map((user, idx) => (
+                  <tr key={user.id ?? user.user_id ?? idx}>
+                    <td>{user.full_name}</td>
                     <td>{user.email}</td>
-                    <td>{user.caseCount}</td>
-                    <td>{new Date(user.createdAt).toLocaleString()}</td>
+                    <td>{user.case_count}</td>
+                    <td>{new Date(user.created_at).toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>

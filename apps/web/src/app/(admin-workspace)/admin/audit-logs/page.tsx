@@ -1,7 +1,21 @@
-import { readStore } from "@/lib/server/store";
+import { fetchFastApiSSR } from "@/lib/server/fastapi-ssr";
 
-export default function AdminAuditLogsPage() {
-  const store = readStore();
+type FastApiAuditLog = {
+  id?: string;
+  audit_log_id?: string;
+  actor_type: string;
+  actor_email: string;
+  action: string;
+  detail: string;
+  created_at: string;
+};
+
+export default async function AdminAuditLogsPage() {
+  const data = await fetchFastApiSSR<{
+    logs?: FastApiAuditLog[];
+    audit_logs?: FastApiAuditLog[];
+  }>("/admin/audit-logs");
+  const auditLogs = data?.logs ?? data?.audit_logs ?? [];
 
   return (
     <>
@@ -12,7 +26,7 @@ export default function AdminAuditLogsPage() {
       </p>
 
       <div className="admin-card section-gap">
-        {store.auditLogs.length === 0 ? (
+        {auditLogs.length === 0 ? (
           <p className="muted">No audit events recorded yet.</p>
         ) : (
           <div className="table-wrap">
@@ -26,14 +40,14 @@ export default function AdminAuditLogsPage() {
                 </tr>
               </thead>
               <tbody>
-                {store.auditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td>{new Date(log.createdAt).toLocaleString()}</td>
+                {auditLogs.map((log, idx) => (
+                  <tr key={log.id ?? log.audit_log_id ?? idx}>
+                    <td>{new Date(log.created_at).toLocaleString()}</td>
                     <td>
-                      <span className={`actor-badge ${log.actorType}`}>
-                        {log.actorType}
+                      <span className={`actor-badge ${log.actor_type}`}>
+                        {log.actor_type}
                       </span>{" "}
-                      {log.actorEmail}
+                      {log.actor_email}
                     </td>
                     <td><code>{log.action}</code></td>
                     <td>{log.detail}</td>

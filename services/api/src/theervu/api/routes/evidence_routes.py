@@ -45,7 +45,7 @@ class EvidenceUploadPayload(BaseModel):
     case_id: str = Field(min_length=1)
     filename: str = Field(min_length=1, max_length=255)
     media_type: str = Field(default="")
-    content_base64: str = Field(min_length=1)
+    content_base64: str = Field(min_length=1, max_length=7_000_000)
 
 
 class FactUpdatePayload(BaseModel):
@@ -340,6 +340,7 @@ async def download_document(
                 headers={
                     "Content-Disposition": f'attachment; filename="{safe_disp}"',
                     "Cache-Control": "private, no-store",
+                    "X-Content-Type-Options": "nosniff",
                 },
             )
 
@@ -361,6 +362,7 @@ async def download_document(
         headers={
             "Content-Disposition": f'attachment; filename="{safe_disp}"',
             "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
         },
     )
 

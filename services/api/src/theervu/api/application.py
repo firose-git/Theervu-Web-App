@@ -2,6 +2,9 @@
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.requests import Request
+from starlette.responses import Response
 
 from theervu.api.routes.admin_routes import admin_router
 from theervu.api.routes.auth_routes import auth_router
@@ -19,11 +22,35 @@ from theervu.core.request_middleware import add_correlation_id
 
 configure_logging()
 
+_is_production = application_settings.environment == "production"
+
 application = FastAPI(
     title=application_settings.application_name,
     version=application_settings.application_version,
     lifespan=application_lifespan,
+    docs_url=None if _is_production else "/docs",
+    redoc_url=None if _is_production else "/redoc",
+    openapi_url=None if _is_production else "/openapi.json",
 )
+
+
+async def add_security_headers(
+    request: Request,
+    call_next: RequestResponseEndpoint,
+) -> Response:
+    """Attach baseline security headers to all API responses."""
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if application_settings.environment == "production":
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000; includeSubDomains",
+        )
+    return response
+
 
 allowed_origins = [
     origin.strip() for origin in application_settings.cors_origins.split(",") if origin.strip()
@@ -38,6 +65,7 @@ application.add_middleware(
 )
 
 register_exception_handlers(application)
+application.middleware("http")(add_security_headers)
 application.middleware("http")(add_correlation_id)
 
 # Health endpoints live outside /api/v1

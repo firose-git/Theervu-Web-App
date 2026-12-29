@@ -1,54 +1,99 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import type { ResolutionRuleItem } from "@/lib/server/store";
+import { Archive, Plus } from "lucide-react";
 
-export function AdminRulesManager({ initialItems }: { initialItems: ResolutionRuleItem[] }) {
+export type AdminResolutionRuleRow = {
+  id: string;
+  rule_key: string;
+  category_code: string;
+  version_number: number;
+  status: string;
+  definition?: {
+    title?: string;
+    route_name?: string;
+    official_url?: string;
+  };
+};
+
+const RULE_STATUSES = [
+  "draft",
+  "tested",
+  "reviewed",
+  "approved",
+  "published",
+  "retired",
+] as const;
+
+export function AdminRulesManager({ initialItems }: { initialItems: AdminResolutionRuleRow[] }) {
   const [items, setItems] = useState(initialItems);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Refund or replacement");
-  const [version, setVersion] = useState("v1.0");
+  const [categoryCode, setCategoryCode] = useState("refund_replacement");
+  const [routeName, setRouteName] = useState("National Consumer Helpline");
   const [feedback, setFeedback] = useState<string | null>(null);
 
   async function addRule(event: React.FormEvent) {
     event.preventDefault();
     setFeedback(null);
-    const res = await fetch("/api/admin/resolution-rules", {
+    const res = await fetch("/api/v1/admin/resolution-rules", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, category, version, status: "draft" }),
+      credentials: "include",
+      body: JSON.stringify({
+        title,
+        category_code: categoryCode,
+        version_number: 1,
+        route_name: routeName,
+      }),
     });
     const data = await res.json();
-    if (!res.ok) return setFeedback(data.error ?? "Unable to add rule.");
-    setItems((prev) => [data.resolutionRule, ...prev]);
+    if (!res.ok) {
+      const msg =
+        typeof data.error === "string"
+          ? data.error
+          : data.error?.message ?? "Unable to add rule.";
+      return setFeedback(msg);
+    }
+    const raw = data.rule ?? data.resolution_rule;
+    const created: AdminResolutionRuleRow = {
+      id: raw.id ?? raw.rule_id,
+      rule_key: raw.rule_key,
+      category_code: categoryCode,
+      version_number: raw.version_number ?? 1,
+      status: raw.status,
+      definition: { title, route_name: routeName },
+    };
+    setItems((prev) => [created, ...prev]);
     setTitle("");
-    setFeedback(`Added "${data.resolutionRule.title}".`);
+    setFeedback(`Added "${created.rule_key}" (draft).`);
   }
 
-  async function updateStatus(id: string, status: ResolutionRuleItem["status"]) {
-    const res = await fetch("/api/admin/resolution-rules", {
+  async function updateStatus(id: string, status: string) {
+    setFeedback(null);
+    const res = await fetch("/api/v1/admin/resolution-rules", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify({ id, status }),
     });
-    if (!res.ok) return;
     const data = await res.json();
-    setItems((prev) => prev.map((r) => (r.id === id ? data.resolutionRule : r)));
-  }
-
-  async function remove(id: string) {
-    const res = await fetch(`/api/admin/resolution-rules?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-    if (!res.ok) return;
-    setItems((prev) => prev.filter((r) => r.id !== id));
+    if (!res.ok) {
+      const msg =
+        typeof data.error === "string"
+          ? data.error
+          : data.error?.message ?? "Unable to update rule status.";
+      return setFeedback(msg);
+    }
+    const nextStatus = data.status ?? data.resolution_rule?.status ?? status;
+    setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status: nextStatus } : r)));
   }
 
   return (
     <>
       <form className="admin-card inline-create-form cols-3" onSubmit={addRule}>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Rule title" required />
-        <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" required />
-        <input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="Version" required />
+        <input value={categoryCode} onChange={(e) => setCategoryCode(e.target.value)} placeholder="Category code" required />
+        <input value={routeName} onChange={(e) => setRouteName(e.target.value)} placeholder="Official route name" required />
         <button type="submit" className="button small"><Plus size={14} /> Add</button>
       </form>
       {feedback && <div className="alert-banner info" role="status"><span>{feedback}</span></div>}
@@ -61,19 +106,29 @@ export function AdminRulesManager({ initialItems }: { initialItems: ResolutionRu
             <tbody>
               {items.map((item) => (
                 <tr key={item.id}>
-                  <td><strong>{item.title}</strong></td>
-                  <td>{item.category}</td>
-                  <td className="notranslate" translate="no"><code>{item.version}</code></td>
+                  <td><strong>{item.definition?.title ?? item.rule_key}</strong></td>
+                  <td className="notranslate" translate="no"><code>{item.category_code}</code></td>
+                  <td className="notranslate" translate="no"><code>v{item.version_number}</code></td>
                   <td>
-                    <select className="status-select" value={item.status} onChange={(e) => updateStatus(item.id, e.target.value as ResolutionRuleItem["status"])}>
-                      <option value="active">Active</option>
-                      <option value="review">In review</option>
-                      <option value="draft">Draft</option>
+                    <select className="status-select" value={item.status} onChange={(e) => updateStatus(item.id, e.target.value)}>
+                      {!RULE_STATUSES.includes(item.status as (typeof RULE_STATUSES)[number]) && (
+                        <option value={item.status}>{item.status}</option>
+                      )}
+                      {RULE_STATUSES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
                     </select>
                   </td>
                   <td>
-                    <button type="button" className="icon-danger-btn" onClick={() => remove(item.id)} aria-label={`Delete ${item.title}`}>
-                      <Trash2 size={14} />
+                    <button
+                      type="button"
+                      className="icon-danger-btn"
+                      onClick={() => updateStatus(item.id, "retired")}
+                      disabled={item.status === "retired"}
+                      aria-label={`Retire ${item.rule_key}`}
+                      title="Retire rule (preserves execution history)"
+                    >
+                      <Archive size={14} />
                     </button>
                   </td>
                 </tr>

@@ -62,18 +62,27 @@ def _extract_pdf_text_pymupdf(content: bytes) -> str | None:
     return "\n".join(parts).strip()
 
 
+MAX_PDF_COMPRESSED_STREAM_BYTES = 2_000_000
+MAX_PDF_DECOMPRESSED_STREAM_BYTES = 2_000_000
+
+
 def _extract_pdf_text_builtin(content: bytes) -> str:
     """Extract literal text strings from uncompressed or FlateDecode PDF content streams."""
 
     chunks: list[bytes] = [content]
     for match in re.finditer(rb"stream[\r\n]+(.*?)[\r\n]+endstream", content, re.DOTALL):
         raw_stream = match.group(1)
-        if len(raw_stream) > 2_000_000:
+        if len(raw_stream) > MAX_PDF_COMPRESSED_STREAM_BYTES:
             continue
         try:
-            chunks.append(zlib.decompress(raw_stream))
-        except Exception:
-            chunks.append(raw_stream)
+            decompressor = zlib.decompressobj()
+            decompressed = decompressor.decompress(
+                raw_stream, MAX_PDF_DECOMPRESSED_STREAM_BYTES
+            )
+            chunks.append(decompressed)
+        except zlib.error:
+            # Skip malformed/non-zlib streams safely without crashing extraction.
+            continue
 
     extracted: list[str] = []
     for block in chunks:

@@ -8,6 +8,7 @@ import hmac
 import json
 import re
 import secrets
+import threading
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass
@@ -293,22 +294,41 @@ def verify_env_admin_credentials(
 
 
 class SlidingWindowRateLimiter:
-    """Simple thread-safe sliding-window rate limiter for API endpoints."""
+    """Thread-safe sliding-window rate limiter with stale-bucket pruning."""
 
-    def __init__(self, max_requests: int = 30, window_seconds: int = 60) -> None:
+    def __init__(
+        self,
+        max_requests: int = 30,
+        window_seconds: int = 60,
+        max_buckets: int = 2048,
+    ) -> None:
         self.max_requests = max_requests
         self.window_seconds = window_seconds
+        self.max_buckets = max_buckets
         self._buckets: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def _prune_stale_locked(self, cutoff: float) -> None:
+        stale_keys = [
+            key
+            for key, bucket in self._buckets.items()
+            if not bucket or bucket[-1] < cutoff
+        ]
+        for key in stale_keys:
+            del self._buckets[key]
 
     def allow(self, key: str) -> bool:
         """Record an event and return True if within quota."""
 
         now = time.monotonic()
         cutoff = now - self.window_seconds
-        bucket = self._buckets[key]
-        while bucket and bucket[0] < cutoff:
-            bucket.popleft()
-        if len(bucket) >= self.max_requests:
-            return False
-        bucket.append(now)
-        return True
+        with self._lock:
+            if len(self._buckets) >= self.max_buckets:
+                self._prune_stale_locked(cutoff)
+            bucket = self._buckets[key]
+            while bucket and bucket[0] < cutoff:
+                bucket.popleft()
+            if len(bucket) >= self.max_requests:
+                return False
+            bucket.append(now)
+            return True

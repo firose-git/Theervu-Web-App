@@ -175,6 +175,46 @@ async def create_pg_auth_session(
     await session.commit()
 
 
+async def revoke_pg_auth_session(
+    session: AsyncSession,
+    *,
+    token_hash: str,
+) -> int:
+    """Mark an active PostgreSQL authentication session as revoked."""
+
+    result = await session.execute(
+        update(IdentityAuthenticationSession)
+        .where(
+            IdentityAuthenticationSession.token_hash == token_hash,
+            IdentityAuthenticationSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=datetime.now(UTC))
+    )
+    await session.commit()
+    return int(getattr(result, "rowcount", 0) or 0)
+
+
+async def is_pg_auth_session_active(
+    session: AsyncSession,
+    *,
+    token_hash: str,
+) -> bool:
+    """Return True if no matching revoked/expired session record exists in PostgreSQL.
+
+    Sessions recorded in identity_authentication_sessions must be unrevoked and unexpired.
+    """
+
+    stmt = select(IdentityAuthenticationSession).where(
+        IdentityAuthenticationSession.token_hash == token_hash
+    )
+    record = (await session.execute(stmt)).scalar_one_or_none()
+    if record is None:
+        return True
+    if record.revoked_at is not None:
+        return False
+    return record.expires_at > datetime.now(UTC)
+
+
 async def create_pg_password_reset_token(
     session: AsyncSession,
     *,
