@@ -1,33 +1,75 @@
 # THEERVU (தீர்வு)
+
 ### Every problem deserves a solution.
 
-**A multilingual problem-to-resolution platform that helps people turn confusing problems into clear, organized, actionable resolution plans.**
+**Understand the problem. Organize the facts. Find the right path. Take the next step.**
+
+THEERVU is a multilingual problem-to-resolution platform designed to help ordinary people understand problems, organize supporting evidence, identify potential resolution routes, and prepare structured complaints or requests.
+
+The platform aims to make complicated resolution processes easier to understand and navigate through a guided, evidence-aware, transparent, and accessible digital experience.
 
 ---
 
-## 1. About THEERVU
+## Table of Contents
 
-THEERVU (தீர்வு) is a multilingual digital platform designed to help people understand, organize, and take practical action when they face problems that require a formal or structured resolution.
+1. [Overview](#1-overview)
+2. [Vision and Mission](#2-vision-and-mission)
+3. [The Problem](#3-the-problem)
+4. [Our Approach](#4-our-approach)
+5. [Core Capabilities](#5-core-capabilities)
+6. [Target Users and Initial Scope](#6-target-users-and-initial-scope)
+7. [How THEERVU Works](#7-how-theervu-works)
+8. [Product Principles](#8-product-principles)
+9. [System Architecture](#9-system-architecture)
+10. [Technology Stack](#10-technology-stack)
+11. [Repository Structure](#11-repository-structure)
+12. [Development Environment](#12-development-environment)
+13. [Getting Started](#13-getting-started)
+14. [Environment Configuration](#14-environment-configuration)
+15. [Database and Migrations](#15-database-and-migrations)
+16. [Evidence and Document Processing](#16-evidence-and-document-processing)
+17. [Resolution and Knowledge Management](#17-resolution-and-knowledge-management)
+18. [Security and Privacy](#18-security-and-privacy)
+19. [Testing and Code Quality](#19-testing-and-code-quality)
+20. [Development Workflow](#20-development-workflow)
+21. [Project Roadmap](#21-project-roadmap)
+22. [Current Project Status](#22-current-project-status)
+23. [Known Limitations](#23-known-limitations)
+24. [Future Direction](#24-future-direction)
+25. [Contributing](#25-contributing)
+26. [Responsible Use and Disclaimer](#26-responsible-use-and-disclaimer)
+27. [License](#27-license)
 
-Many people experience problems with businesses, products, services, billing, payments, warranties, subscriptions, deliveries, and other consumer-related matters. However, knowing what to do next is not always easy.
+---
 
-People may not know:
+## 1. Overview
 
-- Whether their situation qualifies as a complaint.
-- Which information and evidence they should collect.
-- Which organization or authority may be responsible.
-- What rules or procedures may apply.
-- How to write a clear and effective complaint.
-- What steps they should take next.
-- How to follow up if the problem remains unresolved.
+THEERVU (தீர்வு) is a multilingual digital platform focused on helping people navigate problems that require formal or structured resolution.
 
-THEERVU aims to simplify this journey through a structured, accessible, and multilingual experience.
+People regularly experience difficulties involving:
 
-Instead of simply providing generic information, the platform helps users organize their own situation and understand possible next steps.
+- Products and warranties.
+- Consumer services.
+- Billing and payments.
+- Refunds and cancellations.
+- Orders and deliveries.
+- Subscriptions.
+- Business transactions.
+- Other consumer-related grievances.
 
-**THEERVU is built around one central idea:**
+Although information about complaint procedures and resolution options may exist, understanding where to begin and what to do next can be difficult.
+
+Users may need to search multiple websites, interpret complicated instructions, organize documents, identify relevant authorities, and prepare formal complaints independently.
+
+THEERVU brings these activities together into a structured problem-to-resolution workflow.
+
+### Our central idea
 
 > A person should not need to understand a complicated process before getting help to navigate it.
+
+THEERVU aims to reduce confusion by helping users move from an unstructured problem description to an organized, evidence-supported resolution plan.
+
+---
 
 ## 2. Vision and Mission
 
@@ -41,331 +83,474 @@ Help people move from describing a problem to preparing a structured resolution 
 
 ### Core objectives
 
-1. Make it easy to explain a problem in everyday language.
-2. Make important information and supporting evidence easier to organize.
-3. Help users understand relevant resolution options.
-4. Identify potentially appropriate authorities, organizations, and procedures.
-5. Prepare editable, well-structured complaint and request documents.
-6. Provide clear next steps rather than leaving users with generic advice.
-7. Make the experience accessible across supported languages.
+1. Make it easy to explain problems using everyday language.
+2. Organize important information and supporting evidence.
+3. Identify potentially relevant resolution options.
+4. Help users understand applicable organizations and procedures.
+5. Prepare editable complaints and request documents.
+6. Present clear and practical next steps.
+7. Make resolution guidance accessible across supported languages.
 
-## 3. The Problem THEERVU Solves
+---
 
-A person experiencing a consumer problem often has to search across multiple websites, read complicated instructions, identify the correct authority, understand documentation requirements, and prepare a complaint independently.
+## 3. The Problem
 
-This creates several difficulties:
+A person experiencing a consumer-related problem often needs to answer several questions:
 
-| Existing difficulty | THEERVU's intended approach |
+- What should I do first?
+- Is this something I can formally complain about?
+- Which organization should I contact?
+- What documents should I collect?
+- Which rules or procedures might apply?
+- How should I explain the problem?
+- What should I do if my first attempt does not work?
+
+These questions can make the resolution process confusing and time-consuming.
+
+| Common difficulty | THEERVU's intended approach |
 |---|---|
-| Confusing complaint procedures | Explain the process in understandable language |
-| Language barriers | Provide a multilingual experience |
-| Unorganized evidence | Help organize documents and relevant details |
-| Unclear resolution options | Identify possible routes based on the situation |
-| Complicated complaint writing | Generate editable, structured drafts |
-| Uncertainty about next steps | Present a clear action plan |
-| Repeated manual research | Organize relevant guidance in one workflow |
+| Complicated procedures | Explain relevant processes in understandable language |
+| Language barriers | Provide multilingual support |
+| Unorganized documents | Organize evidence and important information |
+| Unclear resolution options | Identify potential routes based on the circumstances |
+| Difficult complaint writing | Prepare editable structured drafts |
+| Missing information | Identify information that may still be required |
+| Unclear next steps | Present an organized action plan |
 
-THEERVU is intended to make this process more systematic and less overwhelming.
+THEERVU is designed to connect these activities in one coherent experience.
 
-## 4. What Makes THEERVU Different?
+---
 
-THEERVU is not intended to be just another question-and-answer chatbot or a collection of complaint templates.
+## 4. Our Approach
 
-Its central innovation is a structured problem-to-resolution workflow.
+THEERVU is not intended to be just another chatbot, search engine, or collection of complaint templates.
 
-### 4.1 Problem-to-resolution workflow
+Its central approach is a structured problem-to-resolution workflow.
 
-The platform connects several activities that people usually perform separately:
+The platform brings together:
 
-- Understanding the user's problem.
-- Collecting and organizing relevant information.
-- Extracting important facts from supporting documents.
-- Identifying missing information.
-- Reviewing relevant rules and procedures.
-- Finding possible resolution routes.
-- Preparing complaint or request documents.
-- Presenting practical next steps.
+1. Problem understanding.
+2. Structured information collection.
+3. Evidence organization.
+4. Document information extraction.
+5. User verification of extracted facts.
+6. Problem classification.
+7. Jurisdiction-aware reference information.
+8. Resolution guidance.
+9. Complaint and request preparation.
+10. Action planning.
 
-The objective is to connect these activities into one coherent user experience.
+### Evidence-aware assistance
 
-### 4.2 Guided problem understanding
+The platform distinguishes between:
 
-Users should be able to explain their situation in natural language.
+- Information directly supplied by the user.
+- Information extracted from supporting documents.
+- Information obtained from maintained external reference sources.
+- Suggested information that still requires user confirmation.
 
-The platform can organize that explanation into structured information, such as:
+Unverified information must not silently become an established fact.
 
-- What happened?
-- When did it happen?
-- Which business or organization is involved?
-- What was expected?
-- What actually happened?
-- What has already been attempted?
-- What outcome does the user want?
+### Explainable guidance
 
-The user remains responsible for reviewing and confirming the information.
+Where possible, resolution guidance should explain:
 
-### 4.3 Evidence-aware resolution
+- Why a route is suggested.
+- Which reference material supports it.
+- Which conditions may apply.
+- What information remains uncertain.
+- What the user should verify.
 
-Users may have invoices, receipts, contracts, photographs, screenshots, emails, or other supporting documents.
+Accuracy and transparency take priority over unsupported confidence.
 
-THEERVU is designed to help organize these materials and identify relevant information.
+---
 
-Extracted information must be reviewable. The platform must distinguish between information supplied by the user, information extracted from documents, and information obtained from external reference sources.
+## 5. Core Capabilities
 
-It must never silently turn uncertain or missing information into established facts.
+THEERVU is designed around the following product capabilities.
 
-### 4.4 Jurisdiction-aware guidance
+### 5.1 Guided problem intake
 
-The appropriate resolution route can depend on the location, type of problem, organizations involved, applicable rules, and other circumstances.
+Users can describe their situations in natural language.
 
-THEERVU is designed to use verified, jurisdiction-specific information rather than presenting one generic process for every problem.
+The platform organizes relevant information such as:
 
-Where information is uncertain or incomplete, the platform should communicate that uncertainty clearly.
+- What happened.
+- When it happened.
+- Which business or organization is involved.
+- What was expected.
+- What actually happened.
+- What actions have already been attempted.
+- What outcome the user wants.
 
-### 4.5 Editable complaint preparation
+### 5.2 Evidence management
 
-The platform can help prepare structured complaint letters, requests, summaries, and supporting explanations.
+Users can attach supporting materials such as:
 
-Users should be able to review and edit the content before using it.
+- Receipts.
+- Invoices.
+- Contracts.
+- Screenshots.
+- Photographs.
+- Emails.
+- Other relevant documents.
 
-THEERVU does not automatically submit complaints or make decisions on behalf of users.
+Evidence is associated with the user's case and handled through private storage and controlled access.
 
-### 4.6 Multilingual accessibility
+### 5.3 Document processing
 
-Language should not be a barrier to understanding a resolution process.
+The application supports text extraction from suitable digital documents.
 
-The initial product direction prioritizes Tamil and English, with an architecture that can support additional languages over time.
+Document-processing workflows are designed to identify potentially relevant information while preserving the original document and allowing extracted facts to be reviewed.
 
-Translation must preserve important facts, names, dates, amounts, and procedural meaning.
+OCR provider availability depends on configuration.
 
-### 4.7 Explainable guidance
+### 5.4 Fact review
 
-Users should understand why a particular route or next step is being suggested.
+Extracted information is treated as candidate information rather than automatically accepted as correct.
 
-Where possible, guidance should identify its supporting source, applicable conditions, and limitations.
+Users can review and confirm or correct relevant facts.
 
-The platform should prioritize correctness and transparency over confident-sounding but unsupported answers.
+### 5.5 Resolution guidance
 
-## 5. Who Is THEERVU For?
+The platform uses structured problem information, applicable categories, maintained reference material, and deterministic rules to support resolution guidance.
 
-THEERVU is initially designed for individuals who need help navigating consumer-related problems.
+Guidance should be restricted to relevant and sufficiently verified information.
 
-Potential problem categories include:
+### 5.6 Complaint preparation
+
+THEERVU helps prepare editable documents, including:
+
+- Complaint drafts.
+- Formal requests.
+- Problem summaries.
+- Supporting explanations.
+
+Users retain control over reviewing and using these documents.
+
+### 5.7 Case management
+
+Users can organize and revisit their cases, associated evidence, relevant information, and resolution activity.
+
+### 5.8 Notifications
+
+The application provides notification functionality for relevant user activities and updates.
+
+### 5.9 Administration
+
+The administrative workspace supports controlled management of:
+
+- Users and cases.
+- Issue categories.
+- Knowledge sources.
+- Resolution rules.
+- System settings.
+- Administrative activity and audit information.
+
+### 5.10 Multilingual direction
+
+The initial language priorities are Tamil and English.
+
+The architecture should support additional languages without compromising the accuracy of important facts, names, dates, amounts, and procedural meaning.
+
+---
+
+## 6. Target Users and Initial Scope
+
+### Initial target audience
+
+Ordinary people who need assistance navigating consumer-related problems.
+
+### Initial product focus
+
+The initial problem categories include:
 
 - Product defects and warranty disputes.
-- Poor or incomplete services.
 - Refund and payment disputes.
 - Billing and overcharging issues.
+- Poor or incomplete services.
 - Subscription and cancellation problems.
 - Delivery and order-related disputes.
 - Misleading product or service representations.
 - Other consumer-related grievances.
 
-These are intended problem areas, not a guarantee that every case can be resolved through the same procedure.
+### Initial market direction
 
-The product can expand into additional problem categories and jurisdictions after their requirements and information sources have been properly researched and validated.
+Tamil Nadu, India.
 
-## 6. How THEERVU Works
+### Initial languages
 
-The intended user journey is divided into structured stages.
+- Tamil.
+- English.
+
+Additional markets, languages, and problem categories should be introduced only after appropriate research, validation, and source verification.
+
+---
+
+## 7. How THEERVU Works
+
+The intended user journey follows eight stages.
 
 ### Stage 1 — Describe the problem
 
-The user explains what happened using their preferred supported language.
+The user explains the situation using a supported language.
 
 ### Stage 2 — Organize the situation
 
-The platform organizes the explanation into relevant facts, dates, organizations, events, and the user's desired outcome.
+The platform organizes relevant facts, dates, organizations, events, and desired outcomes.
 
 ### Stage 3 — Add supporting evidence
 
-The user can provide relevant documents and other supporting materials.
+The user uploads relevant documents and supporting materials.
 
 ### Stage 4 — Review extracted information
 
-The platform identifies information that may be relevant and allows the user to correct or confirm it.
+Potentially relevant information is extracted and presented for user verification.
 
-### Stage 5 — Understand possible resolution routes
+### Stage 5 — Identify possible resolution routes
 
-The platform evaluates the problem category, relevant jurisdiction, available verified information, and applicable procedures.
+The platform considers the problem category, jurisdiction, available reference information, and applicable rules.
 
-### Stage 6 — Prepare the resolution documents
+### Stage 6 — Prepare resolution documents
 
-The platform helps prepare an editable complaint, request, or other relevant document.
+The platform assists in preparing editable complaints, requests, and supporting explanations.
 
-### Stage 7 — Present the action plan
+### Stage 7 — Present an action plan
 
-The user receives a structured result containing:
+The user receives an organized result containing:
 
 - Problem summary.
 - Important facts.
 - Supporting evidence.
-- Missing information, if any.
-- Potential resolution route.
+- Missing information.
+- Potential resolution routes.
 - Relevant reference information.
 - Suggested next steps.
-- Editable document drafts.
+- Editable complaint drafts.
 
 ### Stage 8 — User-controlled action
 
-The user decides whether, when, and how to use the prepared material.
+The user decides whether, when, and how to use the prepared information.
 
-THEERVU assists with preparation and guidance. It does not guarantee acceptance, success, compensation, or a particular outcome.
+THEERVU assists with preparation and guidance. It does not guarantee a particular resolution or outcome.
 
-## 7. Product Principles
+---
 
-THEERVU will be developed according to the following principles.
+## 8. Product Principles
 
-| Principle | Meaning |
+| Principle | Implementation direction |
 |---|---|
-| Simplicity over complexity | Make the experience easy to understand |
-| Explainability over mystery | Explain why guidance is provided |
-| Accuracy over confidence | Do not invent facts or legal requirements |
-| User control | Users review and approve their information |
-| Privacy by design | Protect personal information and documents |
+| Simplicity | Make the experience understandable for non-technical users |
+| Accuracy | Do not invent facts, authorities, or procedures |
+| Transparency | Explain the basis and limitations of guidance |
+| User control | Allow users to review and confirm information |
+| Privacy | Protect personal information and uploaded documents |
 | Accessibility | Support multilingual and understandable experiences |
-| Evidence awareness | Connect important claims with available evidence |
-| Maintainability | Keep the architecture organized and testable |
+| Evidence awareness | Connect important information with available evidence |
+| Maintainability | Use organized, testable application components |
 | Reliability | Handle errors and incomplete information clearly |
+| Security | Apply appropriate authentication, authorization, and data protection |
 
-## 8. Technology Architecture
+---
 
-THEERVU follows a modular, service-oriented application architecture organized as a monorepo.
+## 9. System Architecture
 
-The intended architecture separates the web application, backend API, background processing, shared contracts, database resources, and infrastructure.
+THEERVU follows a modular monolith architecture organized as a monorepo.
 
-### 8.1 Frontend
+The architecture separates the web application, backend API, background processing, shared contracts, database resources, and infrastructure.
 
-**Planned technologies:** Next.js, React, TypeScript.
+The initial system does not require independent microservices for every business function.
 
-Responsibilities:
+### 9.1 High-level architecture
 
-- User interface and navigation.
-- User problem submission.
-- Evidence upload experience.
-- Review and correction of extracted information.
-- Resolution results and action plans.
-- Complaint document editing.
-- Multilingual interface.
-- Responsive and accessible design.
+```text
+                         THEERVU
+                            |
+                    Web Application
+                       Next.js
+                            |
+                     API Integration
+                            |
+                       FastAPI
+                            |
+                  Application Modules
+                            |
+          +-----------------+-----------------+
+          |                 |                 |
+      Identity          Case Management    Resolution
+          |                 |                 |
+          +-----------------+-----------------+
+                            |
+                     PostgreSQL
+                            |
+          +-----------------+-----------------+
+          |                 |                 |
+      Knowledge         Evidence          Audit Logs
+      Management        Management
+          |                 |
+          |           Private Storage
+          |
+    Verified Reference
+       Information
+          |
+   Retrieval and Rules
+          |
+   Resolution Guidance
+
+              Background Processing
+                       |
+                 Worker Tasks
+                       |
+            Document Processing
+```
+
+### 9.2 Frontend application
+
+**Technologies:** Next.js, React, TypeScript.
 
 Location: `apps/web/`
 
-### 8.2 Backend API
+Responsibilities:
 
-**Planned technologies:** Python, FastAPI, Pydantic.
+- Public website.
+- Authentication interfaces.
+- User workspace.
+- Administrative workspace.
+- Problem intake.
+- Evidence upload.
+- Fact review.
+- Resolution results.
+- Complaint editing.
+- Multilingual interface.
+- Responsive user experience.
+
+### 9.3 Backend API
+
+**Technologies:** Python, FastAPI, Pydantic.
+
+Location: `services/api/`
 
 Responsibilities:
 
 - API endpoints.
-- Request validation.
-- Authentication and authorization integration.
-- Problem-management workflows.
-- Document-processing coordination.
-- Resolution workflow orchestration.
-- Business rules and application services.
-- Integration with external providers.
+- Request and response validation.
+- Authentication and authorization.
+- Case-management operations.
+- Evidence-management workflows.
+- Resolution orchestration.
+- Knowledge retrieval.
+- Administrative operations.
+- Integration with supporting services.
 
-Location: `services/api/`
+### 9.4 Background worker
 
-### 8.3 Background Worker
-
-**Planned technologies:** Python and a background job system using Redis and Celery, subject to the final implementation decisions.
-
-Responsibilities:
-
-- Document processing.
-- OCR and extraction tasks.
-- Asynchronous workflows.
-- Long-running processing.
-- Retry and failure handling.
-- Scheduled maintenance tasks where required.
+**Technology:** Python.
 
 Location: `services/worker/`
 
-### 8.4 Database and storage
+Responsibilities:
 
-**Planned technologies:** PostgreSQL and Supabase.
+- Evidence-processing tasks.
+- Document extraction.
+- Long-running processing.
+- Retry and failure handling.
+- Background maintenance tasks where required.
+
+Redis and Celery are optional infrastructure components and should be enabled when the approved operational requirements require them.
+
+### 9.5 Database
+
+**Primary database:** PostgreSQL.
 
 Responsibilities:
 
-- User and application data.
-- Problem records.
+- User and identity information.
+- Case records.
 - Evidence metadata.
-- Resolution workflow information.
-- Reference and knowledge data.
-- Access control.
-- Secure document storage integration.
+- Processing records.
+- Resolution plans.
+- Complaint drafts and versions.
+- Knowledge sources.
+- Administrative records.
+- Audit information.
 
-Location:
+SQLAlchemy provides the application persistence layer.
 
-- `supabase/`
-- `database/`
+Alembic is the authoritative database migration system.
 
-Database schema changes must follow one authoritative migration strategy. Duplicate migration histories must not be introduced.
+### 9.6 Storage
 
-### 8.5 Document processing
+Supporting documents are handled through private storage.
 
-The planned document-processing layer may use:
+Application access must enforce ownership and authorization checks. Evidence must not be exposed through publicly accessible storage locations.
 
-- PDF text extraction.
-- OCR for scanned documents.
-- Structured data extraction.
-- Document classification.
-- Validation and user review.
+### 9.7 Resolution and knowledge layer
 
-PyMuPDF and an OCR provider/adapter are among the planned technical options.
-
-Extraction must be treated as potentially imperfect. The platform should preserve the distinction between original documents and extracted data.
-
-### 8.6 Resolution and knowledge layer
-
-This is a central part of THEERVU.
-
-It is intended to combine:
+The resolution layer combines:
 
 1. Structured problem categories.
 2. Verified reference information.
-3. Jurisdiction-specific procedures.
-4. Deterministic validation and decision rules.
-5. Evidence-aware reasoning.
-6. Optional language-model assistance under controlled constraints.
+3. Jurisdiction-specific information.
+4. Deterministic business rules.
+5. Evidence-aware processing.
+6. Optional constrained language-model assistance.
 
-The platform should not rely on an unrestricted language model as its source of truth.
+A language model must not become the sole source of truth for procedures or resolution guidance.
 
-Rules, reference material, and applicable conditions should be reviewable and maintainable.
+### 9.8 Search and retrieval
 
-### 8.7 Search and retrieval
+PostgreSQL full-text search provides the initial retrieval foundation.
 
-The architecture may use PostgreSQL full-text search and other suitable retrieval mechanisms to identify relevant reference information.
+Additional retrieval mechanisms should be introduced only when justified by measured requirements.
 
-Search results should be grounded in maintained reference material and should not be presented as authoritative merely because they appear relevant.
+### 9.9 API contracts
 
-### 8.8 Testing and quality
+The backend exposes versioned API endpoints under:
 
-Planned testing technologies include:
+```text
+/api/v1
+```
 
-- Pytest for Python services.
-- Playwright for browser-based application testing.
-- TypeScript and frontend checks.
-- Static analysis and linting.
-- Database and integration tests.
+Typed request and response models help maintain consistency between frontend and backend components.
 
-### 8.9 Infrastructure and delivery
+---
 
-Planned supporting technologies include:
+## 10. Technology Stack
 
-- Docker.
-- Git and GitHub.
-- GitHub Actions.
-- Environment-based configuration.
-- Deployment and monitoring infrastructure.
+The following table describes the technology foundation and its intended responsibilities.
 
-Specific services and production deployment choices should follow the approved technical architecture and documented decisions.
+| Technology | Purpose |
+|---|---|
+| Next.js | Web application framework |
+| React | User interface |
+| TypeScript | Frontend type safety |
+| Python | Backend and worker development |
+| FastAPI | Backend API framework |
+| Pydantic | Data validation and schemas |
+| PostgreSQL | Relational database |
+| SQLAlchemy | Database access |
+| Alembic | Database migrations |
+| uv | Python dependency management |
+| npm | JavaScript dependency management |
+| Redis | Optional background-job infrastructure |
+| Celery | Optional task processing |
+| PyMuPDF | PDF text extraction |
+| OCR provider adapter | Scanned document processing |
+| Docker | Containerization |
+| Git | Version control |
+| GitHub | Repository hosting |
+| Pytest | Python testing |
+| Playwright | Browser-based testing |
+| Ruff | Python linting and formatting |
+| mypy | Python static type checking |
 
-## 9. Complete Repository Structure
+Technology choices remain subject to documented architecture decisions and compatibility requirements.
 
-The following is the intended repository organization. Some directories are currently empty and will receive implementation files as the relevant development work begins.
+---
+
+## 11. Repository Structure
+
+THEERVU uses an organized monorepo structure.
 
 ```text
 THEERVU App/
@@ -373,7 +558,6 @@ THEERVU App/
 ├── apps/
 │   └── web/
 │       ├── public/
-│       │
 │       ├── src/
 │       │   ├── app/
 │       │   ├── components/
@@ -383,7 +567,6 @@ THEERVU App/
 │       │   ├── messages/
 │       │   ├── styles/
 │       │   └── types/
-│       │
 │       └── tests/
 │           ├── unit/
 │           └── e2e/
@@ -396,28 +579,22 @@ THEERVU App/
 │   │   │       ├── core/
 │   │   │       ├── modules/
 │   │   │       └── providers/
-│   │   │
-│   │   ├── tests/
-│   │   │   ├── unit/
-│   │   │   ├── integration/
-│   │   │   └── fixtures/
-│   │   │
-│   │   └── pyproject.toml
+│   │   └── tests/
+│   │       ├── unit/
+│   │       ├── integration/
+│   │       └── fixtures/
 │   │
 │   └── worker/
 │       ├── src/
 │       │   └── theervu_worker/
 │       │       ├── jobs/
 │       │       └── tasks/
-│       │
-│       ├── tests/
-│       └── pyproject.toml
+│       └── tests/
 │
 ├── packages/
 │   ├── contracts/
 │   │   ├── openapi/
 │   │   └── schemas/
-│   │
 │   └── api-client/
 │
 ├── database/
@@ -458,25 +635,18 @@ THEERVU App/
 │   ├── testing/
 │   ├── deployment/
 │   ├── operations/
-│   ├── decisions/
-│   │
-│   └── README.md
+│   └── decisions/
 │
 ├── assets/
 │   └── brand/
 │
 ├── infra/
-│   ├── docker/
-│   ├── deployment/
-│   └── monitoring/
+│   └── docker/
 │
 ├── .github/
-│   ├── workflows/
-│   └── ISSUE_TEMPLATE/
+│   └── workflows/
 │
-├── .editorconfig
 ├── .env.example
-├── .gitattributes
 ├── .gitignore
 ├── README.md
 ├── SECURITY.md
@@ -484,364 +654,635 @@ THEERVU App/
 └── uv.lock
 ```
 
-### 9.1 Folder ownership and responsibilities
+The actual repository may contain additional implementation files and directories.
 
-| Location | What belongs here |
+### Folder ownership
+
+| Directory | Responsibility |
 |---|---|
-| `apps/web/src/app/` | Application routes and layouts |
-| `apps/web/src/components/` | Reusable interface components |
-| `apps/web/src/features/` | Feature-specific frontend functionality |
-| `apps/web/src/hooks/` | Reusable React hooks |
-| `apps/web/src/lib/` | Frontend utilities and integrations |
-| `apps/web/src/messages/` | Translation and localization messages |
-| `apps/web/src/styles/` | Global styles and design foundations |
-| `apps/web/src/types/` | Frontend TypeScript types |
-| `services/api/src/theervu/api/` | API routing and request handling |
-| `services/api/src/theervu/core/` | Shared backend configuration and core services |
-| `services/api/src/theervu/modules/` | Backend business modules |
-| `services/api/src/theervu/providers/` | External service integrations |
-| `services/worker/src/theervu_worker/jobs/` | Background job definitions |
-| `services/worker/src/theervu_worker/tasks/` | Background task implementations |
-| `packages/contracts/` | Shared API and data contracts |
+| `apps/web/` | Frontend application |
+| `services/api/` | Backend API |
+| `services/worker/` | Background processing |
+| `packages/contracts/` | Shared contracts and schemas |
 | `packages/api-client/` | Reusable API client |
-| `database/seeds/` | Controlled development and test seed data |
-| `database/tests/` | Database behavior tests |
-| `supabase/migrations/` | Authoritative database migrations |
-| `supabase/functions/` | Supabase functions, when required |
-| `scripts/setup/` | Initial setup automation |
-| `scripts/database/` | Database-related scripts |
-| `scripts/development/` | Local development helpers |
-| `scripts/testing/` | Test automation |
-| `scripts/maintenance/` | Maintenance and cleanup scripts |
-| `docs/product/` | Product research and requirements |
-| `docs/design/` | UI/UX and design documentation |
-| `docs/architecture/` | Technical architecture documentation |
-| `docs/security/` | Security documentation |
-| `docs/decisions/` | Architecture Decision Records |
-| `infra/docker/` | Docker-related configuration |
-| `infra/deployment/` | Deployment resources |
-| `infra/monitoring/` | Monitoring and observability resources |
+| `database/` | Database support resources |
+| `supabase/` | Supabase-related resources |
+| `scripts/` | Development and maintenance automation |
+| `docs/` | Product and technical documentation |
+| `assets/` | Brand and project assets |
+| `infra/` | Infrastructure configuration |
+| `.github/` | Repository automation and workflows |
 
+**Folder ownership rule:** Place files according to their primary responsibility. Avoid mixing frontend business logic, backend functionality, shared contracts, and database migration responsibilities.
 
+---
 
-**frontend folder struture**
+## 12. Development Environment
 
-THEERVU App/
-│
-├── apps/
-│   └── web/                         # FRONTEND ONLY
-│       │
-│       ├── public/
-│       │   ├── images/
-│       │   │   ├── brand/
-│       │   │   ├── illustrations/
-│       │   │   └── icons/
-│       │   └── fonts/
-│       │
-│       ├── src/
-│       │   ├── app/
-│       │   │   ├── layout.tsx
-│       │   │   │
-│       │   │   ├── (public)/
-│       │   │   │   ├── layout.tsx
-│       │   │   │   ├── page.tsx
-│       │   │   │   ├── how-it-works/page.tsx
-│       │   │   │   ├── about/page.tsx
-│       │   │   │   ├── supported-issues/page.tsx
-│       │   │   │   ├── help/page.tsx
-│       │   │   │   ├── contact/page.tsx
-│       │   │   │   ├── privacy/page.tsx
-│       │   │   │   └── terms/page.tsx
-│       │   │   │
-│       │   │   ├── (auth)/
-│       │   │   │   ├── layout.tsx
-│       │   │   │   ├── login/page.tsx
-│       │   │   │   ├── register/page.tsx
-│       │   │   │   └── forgot-password/page.tsx
-│       │   │   │
-│       │   │   ├── (workspace)/
-│       │   │   │   └── app/
-│       │   │   │       ├── layout.tsx
-│       │   │   │       ├── page.tsx
-│       │   │   │       ├── problem/
-│       │   │   │       │   ├── start/page.tsx
-│       │   │   │       │   ├── describe/page.tsx
-│       │   │   │       │   ├── evidence/page.tsx
-│       │   │   │       │   ├── processing/page.tsx
-│       │   │   │       │   ├── review-facts/page.tsx
-│       │   │   │       │   ├── summary/page.tsx
-│       │   │   │       │   ├── resolution/page.tsx
-│       │   │   │       │   ├── evidence-checklist/page.tsx
-│       │   │   │       │   ├── complaint-preparation/page.tsx
-│       │   │   │       │   └── next-steps/page.tsx
-│       │   │       │       └── cases/
-│       │   │       │           ├── page.tsx
-│       │   │       │           └── [caseId]/page.tsx
-│       │   │
-│       │   ├── app/
-│       │   │   ├── (admin-auth)/
-│       │   │   │   └── admin/login/page.tsx
-│       │   │   └── (admin-workspace)/
-│       │   │       └── admin/
-│       │   │           ├── layout.tsx
-│       │   │           ├── page.tsx
-│       │   │           ├── users/page.tsx
-│       │   │           ├── cases/page.tsx
-│       │   │           ├── content/page.tsx
-│       │   │           ├── categories/page.tsx
-│       │   │           ├── knowledge-sources/page.tsx
-│       │   │           ├── resolution-rules/page.tsx
-│       │   │           ├── audit-logs/page.tsx
-│       │   │           └── staff-permissions/page.tsx
-│       │   │
-│       │   ├── components/
-│       │   │   ├── layout/
-│       │   │   │   ├── public-site-header.tsx
-│       │   │   │   ├── public-site-footer.tsx
-│       │   │   │   ├── public-site-shell.tsx
-│       │   │   │   ├── user-workspace-header.tsx
-│       │   │   │   ├── user-workspace-footer.tsx
-│       │   │   │   ├── user-workspace-shell.tsx
-│       │   │   │   ├── admin-sidebar.tsx
-│       │   │   │   └── admin-shell.tsx
-│       │   │   │
-│       │   │   ├── navigation/
-│       │   │   │   ├── main-navigation.tsx
-│       │   │   │   └── language-switcher.tsx
-│       │   │   │
-│       │   │   ├── chatbot/
-│       │   │   │   ├── assistant-launcher.tsx
-│       │   │   │   ├── assistant-window.tsx
-│       │   │   │   └── assistant-message.tsx
-│       │   │   │
-│       │   │   ├── carousel/
-│       │   │   │   ├── review-carousel.tsx
-│       │   │   │   └── carousel-controls.tsx
-│       │   │   │
-│       │   │   └── ui/
-│       │   │       ├── primary-button.tsx
-│       │   │       ├── form-field.tsx
-│       │   │       ├── loading-indicator.tsx
-│       │   │       └── error-message.tsx
-│       │   │
-│       │   ├── features/
-│       │   │   ├── authentication/
-│       │   │   ├── problem-intake/
-│       │   │   ├── evidence-management/
-│       │   │   ├── fact-review/
-│       │   │   ├── resolution-guidance/
-│       │   │   ├── complaint-preparation/
-│       │   │   ├── case-management/
-│       │   │   ├── admin-management/
-│       │   │   ├── chatbot/
-│       │   │   └── reviews/
-│       │   │
-│       │   ├── hooks/
-│       │   ├── lib/
-│       │   │   ├── api/
-│       │   │   ├── auth/
-│       │   │   ├── configuration/
-│       │   │   └── validation/
-│       │   │
-│       │   ├── messages/
-│       │   ├── providers/
-│       │   ├── styles/
-│       │   ├── types/
-│       │   └── utils/
-│       │
-│       ├── tests/
-│       │   ├── unit/
-│       │   ├── integration/
-│       │   └── e2e/
-│       │
-│       └── README.md
-│
-├── services/
-│   └── api/                          # BACKEND ONLY
-│
-├── packages/
-│   ├── contracts/                    # Shared API contracts
-│   └── api-client/                   # Generated/typed API client
-│
-└── docs/
-    ├── development/
-    └── decisions/
+### Supported development environment
 
-**Folder ownership rule:** Put a file in the directory responsible for its primary purpose. Avoid placing business logic in frontend utility folders, API-specific code in shared packages, or database migration files in general-purpose scripts.
+The initial development environment is based on:
 
-## 10. Documentation Organization
+- Windows 11, 64-bit.
+- PowerShell.
+- Visual Studio Code.
+- Git.
+- Node.js.
+- Python.
+- uv.
+- PostgreSQL.
+- Docker where required.
 
-THEERVU development is guided by documented project phases.
+### Verified development tool versions
 
-| Phase | Document | Location |
-|---|---|---|
-| Project proposal | Project Proposal | `docs/product/proposal/` |
-| Phase 1 | Market Research | `docs/product/market-research/` |
-| Phase 2 | User Validation | `docs/product/user-validation/` |
-| Phase 3 | Product Requirements | `docs/product/requirements/` |
-| Phase 4 | Complete UI/UX Design | `docs/design/ui-ux/` |
-| Phase 5 | Technical Architecture | `docs/architecture/system/` |
-| Phase 6 | Development and Project Setup | Repository and development documentation |
+The development environment has previously been reported with the following versions:
 
-The original phase documents are retained as project reference materials.
-
-Important implementation changes should be documented rather than silently changing previously approved architectural decisions.
-
-## 11. Development Environment
-
-### Main development environment
-
-The initial development environment is based on Windows 11, PowerShell, and Visual Studio Code.
-
-### Planned tools
-
-| Tool | Purpose |
+| Tool | Reported version |
 |---|---|
-| Git | Source control |
-| GitHub | Repository hosting and collaboration |
-| Node.js | Frontend development |
-| npm | Frontend dependency management |
-| Python | Backend and worker development |
-| uv | Python workspace and dependency management |
-| Docker | Local service and container management |
-| PostgreSQL | Relational database |
-| Supabase | Managed backend platform services |
-| VS Code | Development environment |
+| Git | 2.48.1 |
+| Node.js | 24.24.0 |
+| npm | 11.1.0 |
+| Python | 3.13.17 |
+| uv | 0.14.0 |
+| PostgreSQL | 17.10 |
 
-### Python dependency management
+These are recorded development environment versions, not a guarantee that every future environment must use identical patch releases.
 
-THEERVU uses `uv` and `pyproject.toml` for Python project configuration and dependency management.
+Check the relevant project configuration files before changing runtime versions.
 
-`uv.lock` records the resolved dependency versions.
+---
 
-The API and worker have their own project configurations. Dependencies should be added to the project that owns them.
+## 13. Getting Started
 
-Avoid maintaining duplicate dependency lists in manually managed `requirements.txt` files.
+### Prerequisites
 
-### Environment configuration
+Install the required development tools:
 
-- `.env.example` contains safe configuration placeholders.
-- `.env` is reserved for local configuration and must never be committed.
-- Production secrets must be supplied through the deployment environment or a suitable secrets manager.
-- Privileged credentials must never be exposed to browser-side code.
+1. Git.
+2. Node.js 24.
+3. npm.
+4. Python 3.13.
+5. uv.
+6. PostgreSQL 17.
+7. Visual Studio Code.
 
-## 12. Security and Privacy
+Docker may be required for particular infrastructure workflows.
 
-THEERVU may handle sensitive personal information, financial records, invoices, contracts, photographs, emails, and other supporting documents.
+### Clone the repository
 
-Security and privacy must therefore be part of the architecture from the beginning.
+```powershell
+git clone https://github.com/firose-git/Theervu-Web-App.git
 
-Key requirements include:
+cd "Theervu-Web-App"
+```
 
-1. Secure authentication and authorization.
-2. Private storage for uploaded documents.
-3. Server-side validation and access checks.
-4. Appropriate database access policies.
-5. Protection against cross-user and cross-tenant data access.
-6. Secure handling of environment variables and secrets.
-7. Safe document-processing workflows.
-8. Appropriate logging without exposing sensitive information.
-9. Dependency and vulnerability monitoring.
-10. Clear data retention and deletion policies.
+### Check the installed tools
 
-Users must remain in control of their information and the documents they choose to use.
+```powershell
+git --version
+node --version
+npm --version
+python --version
+uv --version
+psql --version
+```
 
-See [`SECURITY.md`](SECURITY.md) for the initial security policy.
+### Install frontend dependencies
 
-## 13. Accuracy, Trust, and Responsible Guidance
+```powershell
+npm --prefix apps/web install
+```
 
-THEERVU is intended to assist users in understanding and preparing for resolution processes. It must not present uncertain information as established fact.
+### Install Python workspace dependencies
 
-The platform should:
+Review the root and service-level `pyproject.toml` configuration before installing dependencies.
 
-- Distinguish user-provided facts from extracted information.
-- Identify missing information instead of inventing it.
-- Use maintained and verified reference material.
-- Identify the jurisdiction and applicability of guidance.
-- Communicate uncertainty and limitations.
-- Allow users to review and correct generated documents.
-- Avoid guaranteeing legal outcomes, refunds, compensation, or successful complaints.
-- Never submit complaints automatically without an explicitly designed and authorized user-controlled process.
+Use the committed lockfile to maintain reproducible dependency resolution.
 
-THEERVU is a support and preparation platform, not a substitute for qualified legal advice or an official decision-making authority.
+For a configured uv workspace, the standard installation command is:
 
-## 14. Scalability and Future Expansion
+```powershell
+uv sync --locked
+```
 
-The architecture should support future growth without introducing unnecessary complexity into the first release.
+If project configuration uses separate project environments, run the corresponding `uv sync --locked` command in the relevant project directory.
+
+### Configure environment variables
+
+Create local environment files from the safe examples:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+If a frontend environment example exists:
+
+```powershell
+Copy-Item apps/web/.env.example apps/web/.env.local
+```
+
+Only create these files when they do not already exist. Do not overwrite existing local configuration.
+
+Update the local values privately according to the project configuration.
+
+### Database preparation
+
+Before applying migrations:
+
+1. Confirm the intended PostgreSQL instance.
+2. Confirm the target database.
+3. Confirm the application role and permissions.
+4. Review the migration status.
+5. Back up any database containing data that must be preserved.
+
+Use the repository's approved Alembic workflow for database changes.
+
+### Start development services
+
+The exact start commands should follow the scripts and configuration committed in the relevant frontend and backend projects.
+
+Do not assume that optional services such as Redis, Docker, Supabase, or external AI providers are enabled.
+
+---
+
+## 14. Environment Configuration
+
+THEERVU uses environment-based configuration.
+
+The root `.env.example` documents the available backend and development configuration variables.
+
+Common configuration categories include:
+
+| Configuration | Purpose |
+|---|---|
+| `APP_ENV` | Application environment |
+| `DATABASE_URL` | PostgreSQL connection |
+| `SESSION_SECRET` | Session signing and security |
+| `ADMIN_EMAIL` | Administrative account configuration |
+| `ADMIN_PASSWORD` | Administrative account configuration |
+| `CORS_ORIGINS` | Permitted frontend origins |
+| `LOCAL_DATABASE_PATH` | Local fallback/test database path |
+| `EVIDENCE_STORAGE_DIR` | Private evidence storage location |
+| `SUPABASE_URL` | Optional Supabase configuration |
+| `SUPABASE_ANON_KEY` | Optional public Supabase key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged server-side Supabase credential |
+| `REDIS_URL` | Optional background-job broker |
+| `LLM_PROVIDER` | Language-model provider selection |
+| `LLM_API_KEY` | Optional provider credential |
+| `LLM_MODEL` | Optional model configuration |
+| `LLM_BASE_URL` | Optional provider endpoint |
+| `OCR_PROVIDER` | OCR provider selection |
+
+### Security requirements
+
+- Never commit `.env`.
+- Never commit `apps/web/.env.local`.
+- Never publish real credentials in `.env.example`.
+- Never expose privileged secrets through `NEXT_PUBLIC_*` variables.
+- Do not include production passwords or tokens in source code.
+- Use secure deployment environment variables or a secrets manager.
+- Rotate credentials if they become exposed.
+
+---
+
+## 15. Database and Migrations
+
+PostgreSQL is the primary relational persistence layer.
+
+SQLAlchemy provides asynchronous application database access.
+
+Alembic is the authoritative migration system.
+
+### Database responsibilities
+
+The database supports:
+
+- Identity and authentication.
+- User profiles.
+- Cases and case events.
+- Evidence metadata.
+- Document-processing jobs.
+- Extracted facts.
+- Resolution action plans.
+- Complaint drafts and versions.
+- Chat conversations and messages.
+- Knowledge sources.
+- Administrative settings.
+- Audit records.
+
+### Migration principles
+
+1. Maintain one authoritative migration history.
+2. Review migrations before applying them.
+3. Avoid destructive schema changes without an approved migration plan.
+4. Preserve existing user data.
+5. Test upgrades and rollback behavior.
+6. Keep database schema changes documented.
+
+Do not use ad hoc schema changes that bypass the approved migration process.
+
+---
+
+## 16. Evidence and Document Processing
+
+Evidence is an important part of the THEERVU workflow.
+
+The application is designed to process suitable uploaded materials while protecting their original contents.
+
+### Supported processing direction
+
+- Digital PDF text extraction.
+- Text document processing.
+- Image and scanned-document OCR through an available OCR provider.
+- Structured extraction of potentially relevant facts.
+
+### Processing principles
+
+- Preserve original uploaded documents.
+- Validate uploaded file types and sizes.
+- Store evidence privately.
+- Enforce user ownership and access authorization.
+- Treat extracted information as potentially imperfect.
+- Require user review before treating extracted facts as confirmed.
+
+### OCR configuration
+
+OCR depends on a configured provider.
+
+When OCR is unavailable, scanned documents and images may not have their text extracted automatically. The application should communicate this limitation rather than silently treating the document as successfully processed.
+
+---
+
+## 17. Resolution and Knowledge Management
+
+The resolution layer is one of the central components of THEERVU.
+
+It is responsible for connecting structured problem information with relevant reference material and applicable rules.
+
+### Knowledge source requirements
+
+Reference material should be maintained with appropriate metadata, including:
+
+- Source owner.
+- Official URL.
+- Jurisdiction.
+- Effective date, where available.
+- Last verification date.
+- Review date.
+- Publication or approval status.
+- Version and change history.
+
+### Retrieval requirements
+
+Only suitable, verified, approved, and applicable information should support published resolution guidance.
+
+The system should consider:
+
+- Problem category.
+- Jurisdiction.
+- Source status.
+- Applicability.
+- Review and expiry dates.
+- Available supporting facts.
+
+### Deterministic rules
+
+Business rules should provide consistent and testable behaviour.
+
+Language-model assistance, where enabled, must remain constrained by approved information and application rules.
+
+If reliable information is unavailable, the system should communicate uncertainty or abstain rather than invent an answer.
+
+---
+
+## 18. Security and Privacy
+
+THEERVU may process personal information, financial documents, invoices, contracts, photographs, emails, and other supporting materials.
+
+Security and privacy are therefore essential product requirements.
+
+### Security priorities
+
+1. Secure authentication.
+2. Role-based authorization.
+3. User and case ownership enforcement.
+4. Private evidence storage.
+5. Server-side validation.
+6. Safe file handling.
+7. Protection of credentials and secrets.
+8. Controlled administrative access.
+9. Secure session management.
+10. Appropriate audit logging.
+11. Dependency vulnerability monitoring.
+12. Database backup and recovery.
+13. Protection against cross-user data access.
+
+### Repository security
+
+The repository should contain source code, safe configuration examples, documentation, and required dependency lockfiles.
+
+It must not contain:
+
+- Real `.env` files.
+- Private credentials.
+- Database dumps containing personal information.
+- Private evidence documents.
+- Local backups.
+- Authentication tokens.
+
+`uv.lock` and other dependency lockfiles are intentionally maintained to support reproducible dependency installation.
+
+### Security reporting
+
+For suspected vulnerabilities, follow the process documented in [`SECURITY.md`](SECURITY.md).
+
+Do not publish sensitive vulnerability details or exposed credentials in public repository issues.
+
+---
+
+## 19. Testing and Code Quality
+
+THEERVU uses automated testing and static analysis to improve reliability.
+
+### Backend quality checks
+
+- Pytest.
+- Ruff.
+- mypy.
+- Database integration tests.
+- API behaviour tests.
+- Authentication and authorization tests.
+
+### Frontend quality checks
+
+- TypeScript type checking.
+- ESLint.
+- Production build validation.
+- Browser-based testing where configured.
+
+### Important testing areas
+
+- User registration and authentication.
+- Session management.
+- Case creation and ownership.
+- Evidence uploads.
+- Document-processing failures.
+- Fact confirmation.
+- Resolution guidance.
+- Complaint draft creation and editing.
+- Administrative authorization.
+- API error handling.
+- Database integrity.
+- Cross-user access restrictions.
+
+### Reported Phase 6 validation results
+
+The following checks were reported as passing during Phase 6:
+
+| Validation | Reported result |
+|---|---|
+| Python Ruff | Passed |
+| Python mypy | Passed |
+| Backend Pytest | 74 passed |
+| Frontend TypeScript | Passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+| Production build routes | 62/62 generated |
+
+These are Phase 6 verification results, not a claim that all future security and production-readiness requirements have been completed.
+
+---
+
+## 20. Development Workflow
+
+THEERVU follows a controlled engineering workflow.
+
+1. Review the relevant product requirement.
+2. Review the approved design and architecture.
+3. Identify the responsible application or service.
+4. Define interfaces and data contracts.
+5. Implement a focused change.
+6. Add or update tests.
+7. Run relevant validation.
+8. Review security and failure handling.
+9. Update documentation.
+10. Commit the verified changes with a descriptive Git message.
+
+### Engineering rules
+
+- Research before making significant decisions.
+- Do not invent product capabilities.
+- Do not silently change approved architecture.
+- Avoid unnecessary complexity.
+- Preserve existing project files and data.
+- Avoid duplicate implementations.
+- Keep code modular and maintainable.
+- Test changes before committing.
+- Document important technical decisions.
+
+### Git workflow
+
+The primary development branch is:
+
+```text
+main
+```
+
+The GitHub repository is:
+
+https://github.com/firose-git/Theervu-Web-App
+
+Use descriptive commit messages and review the changes before pushing.
+
+---
+
+## 21. Project Roadmap
+
+THEERVU follows a defined ten-phase project journey.
+
+| Phase | Name | Status |
+|---|---|---|
+| 0 | Project Foundation | Completed |
+| 1 | Market Research | Completed |
+| 2 | User Validation | Completed |
+| 3 | Product Requirements | Completed |
+| 4 | UI/UX Design | Completed |
+| 5 | Technical Architecture | Completed |
+| 6 | Development and Project Setup | Completed |
+| 7 | Testing and Security | Next |
+| 8 | Pilot Launch | Pending |
+| 9 | Expansion | Pending |
+
+Each phase builds upon the decisions and documented outputs of the previous phases.
+
+---
+
+## 22. Current Project Status
+
+**Current milestone: Phase 6 — Development and Project Setup completed.**
+
+### Development foundation
+
+The following work has been reported as completed:
+
+- Git repository initialized.
+- GitHub repository created and populated.
+- Main monorepo directory structure established.
+- Frontend application implemented.
+- Backend API implemented.
+- PostgreSQL integration established.
+- Initial Alembic database migration applied.
+- Application persistence repositories implemented.
+- Authentication and administrative workflows implemented.
+- Case-management workflows implemented.
+- Evidence-management workflows implemented.
+- Resolution and knowledge-management workflows implemented.
+- Complaint draft persistence and versioning implemented.
+- Chatbot and knowledge retrieval workflows implemented.
+- Background evidence-processing functionality tested.
+- Development environment and configuration organized.
+- Automated backend and frontend validation completed.
+
+### Current integration direction
+
+The current implementation uses:
+
+- Next.js frontend.
+- FastAPI backend.
+- PostgreSQL persistence.
+- Private evidence storage.
+- Deterministic resolution and knowledge retrieval.
+- Provider-independent language-model adapter.
+
+### GitHub repository
+
+Source code and committed project history are available at:
+
+https://github.com/firose-git/Theervu-Web-App
+
+### Next milestone
+
+**Phase 7 — Testing and Security.**
+
+The next phase focuses on broader security verification, functional testing, privacy, access control, evidence handling, operational reliability, and production-readiness requirements.
+
+---
+
+## 23. Known Limitations
+
+The following limitations should be considered during continued development.
+
+### OCR availability
+
+Text extraction from suitable digital documents is supported. OCR for scanned PDFs and images requires a configured provider.
+
+### External language-model integration
+
+The current reported configuration uses deterministic grounded mode with `LLM_PROVIDER=none`.
+
+No paid external AI provider is required for this mode.
+
+### Background infrastructure
+
+Background processing functionality has been tested. A continuously running Redis/Celery queue should not be assumed to be enabled unless separately configured and verified.
+
+### Production operations
+
+Production deployment still requires appropriate configuration, credential rotation where necessary, HTTPS, monitoring, automated backups, and recovery validation.
+
+### Resolution coverage
+
+The accuracy and coverage of resolution guidance depend on the quality, applicability, verification, and maintenance of reference material.
+
+The availability of a reference source does not automatically guarantee that every procedure or legal interpretation has been fully validated.
+
+---
+
+## 24. Future Direction
 
 Potential future capabilities include:
 
 - Additional Indian languages.
 - Additional consumer problem categories.
-- Additional jurisdictions and verified procedures.
-- More advanced evidence organization.
-- Improved document extraction.
-- Case progress and follow-up tracking.
-- Additional integrations with relevant services.
-- Improved reporting and user guidance.
+- Expansion to additional jurisdictions.
+- Improved OCR and evidence extraction.
+- Better case progress tracking.
+- Additional verified reference sources.
+- Improved resolution guidance.
+- More advanced document organization.
+- Additional integrations.
+- Operational reporting and analytics.
 
-These are potential future directions, not commitments to include every feature in the first release.
+These are potential directions rather than commitments to include every capability in the initial release.
 
-New capabilities should be introduced only when supported by product requirements, research, and technical validation.
-
-## 15. Current Project Status
-
-**Current phase: Phase 6 — Development and Project Setup.**
-
-Completed project foundations include:
-
-- Project repository initialized with Git.
-- Main repository directory structure created.
-- Product and architecture documents organized.
-- Local reference brand asset organized.
-- Git ignore and file-handling rules established.
-- Root project documentation and configuration files created.
-- Python workspace initialized using `uv`.
-- API and worker project metadata established.
-- Dependency lockfile generated.
-
-The current work is focused on establishing a reliable development foundation before implementing application functionality.
-
-The existence of folders or configuration files does not mean their corresponding application features are implemented or production-ready.
-
-## 16. Engineering Workflow
-
-Development should follow a controlled workflow:
-
-1. Review the relevant product requirement.
-2. Review the approved UI/UX design and technical architecture.
-3. Identify the responsible application or service.
-4. Define interfaces and data contracts.
-5. Implement the smallest appropriate change.
-6. Add or update tests.
-7. Run relevant validation and quality checks.
-8. Review security and failure handling.
-9. Update documentation where necessary.
-10. Commit the verified change with a descriptive Git message.
-
-Avoid large, unreviewed changes that combine unrelated features.
-
-Do not replace existing project files or architectural decisions without first reviewing their purpose and impact.
-
-## 17. Project Philosophy
-
-THEERVU should not simply tell people what they might do.
-
-It should help them understand:
-
-- What happened.
-- What information matters.
-- What evidence supports their situation.
-- Which options may be available.
-- Why a particular next step is relevant.
-- What they can prepare and do next.
-
-The goal is to reduce confusion and make resolution processes more accessible.
+New features should be introduced according to validated user needs, documented requirements, and technical feasibility.
 
 ---
 
-### THEERVU (தீர்வு)
+## 25. Contributing
+
+THEERVU development is guided by documented product requirements, architecture decisions, and engineering standards.
+
+Contributions should:
+
+1. Respect the approved architecture.
+2. Follow existing code organization.
+3. Include relevant tests.
+4. Avoid introducing unnecessary dependencies.
+5. Preserve existing functionality.
+6. Avoid exposing credentials or personal information.
+7. Update documentation where appropriate.
+
+For proposed changes, clearly describe:
+
+- The problem being addressed.
+- The proposed solution.
+- The affected application or service.
+- Any database or API changes.
+- Testing performed.
+- Security and compatibility considerations.
+
+---
+
+## 26. Responsible Use and Disclaimer
+
+THEERVU is a problem-understanding, preparation, and resolution-guidance platform.
+
+It is not an official government authority, court, regulatory organization, or substitute for qualified legal advice.
+
+The platform:
+
+- Does not guarantee complaint acceptance.
+- Does not guarantee refunds, compensation, or successful outcomes.
+- Does not make binding legal determinations.
+- Does not automatically submit complaints on behalf of users.
+- Must communicate uncertainty and limitations.
+- Encourages users to verify important procedures with the relevant official organization.
+
+Users remain responsible for reviewing and deciding how to use the information and documents prepared through the platform.
+
+---
+
+## 27. License
+
+A license has not yet been specified for this repository.
+
+Unless and until a license is added, no open-source reuse or redistribution permission should be assumed.
+
+---
+
+## THEERVU (தீர்வு)
 
 **Every problem deserves a solution.**
 
 *Understand the problem. Organize the facts. Find the right path. Take the next step.*
+
+---
+
+**Repository:** https://github.com/firose-git/Theervu-Web-App
+
+**Project:** THEERVU
+
+**Initial language direction:** Tamil and English
+
+**Initial market direction:** Tamil Nadu, India
