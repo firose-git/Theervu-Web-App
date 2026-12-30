@@ -80,8 +80,8 @@ services:
     mem_limit: 256m
     cpus: "0.5"
     ports:
-      - "80:80"
-      - "443:443"
+      - "${CADDY_BIND_ADDRESS:-127.0.0.1}:80:80"
+      - "${CADDY_BIND_ADDRESS:-127.0.0.1}:443:443"
     volumes:
       - type: bind
         source: ${CADDYFILE_PATH:?Set CADDYFILE_PATH to a host-only Caddyfile copied from Caddyfile.example}

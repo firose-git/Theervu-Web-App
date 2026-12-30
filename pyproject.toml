@@ -13,6 +13,9 @@ src = [
     "services/api/src",
     "services/worker/src",
 ]
+extend-exclude = [
+    "services/api/alembic/versions",
+]
 
 [tool.ruff.lint]
 select = [
@@ -37,6 +40,10 @@ python_version = "3.13"
 warn_return_any = true
 warn_unused_configs = true
 check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "celery.*"
+ignore_missing_imports = true
 
 [dependency-groups]
 dev = [
