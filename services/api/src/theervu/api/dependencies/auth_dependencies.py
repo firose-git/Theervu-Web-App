@@ -56,13 +56,17 @@ def _extract_token(request: Request, cookie_name: str) -> str | None:
 async def _is_session_active(request: Request, token: str, claims: SessionClaims) -> bool:
     """Verify PostgreSQL session revocation status for DB-backed sessions."""
 
-    if claims.role == "guest" or claims.subject_id == "env-super-admin":
+    if claims.role == "guest":
         return True
     session_factory = getattr(request.app.state, "database_session_factory", None)
     if session_factory is None:
         return True
     async with session_factory() as db_session:
-        return await is_pg_auth_session_active(db_session, token_hash=hash_token(token))
+        return await is_pg_auth_session_active(
+            db_session,
+            token_hash=hash_token(token),
+            require_record=(claims.subject_id == "env-super-admin"),
+        )
 
 
 async def get_optional_user_claims(request: Request) -> SessionClaims | None:

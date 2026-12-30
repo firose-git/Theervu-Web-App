@@ -175,10 +175,10 @@ class IdentityAuthenticationSession(TimestampMixin, DatabaseModelBase):
         primary_key=True,
         default=uuid.uuid4,
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(as_uuid=True),
         ForeignKey("identity_users.user_id"),
-        nullable=False,
+        nullable=True,
     )
     token_hash: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
     role_code: Mapped[str] = mapped_column(String(60), nullable=False)

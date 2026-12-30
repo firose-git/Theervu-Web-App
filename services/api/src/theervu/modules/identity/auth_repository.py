@@ -156,7 +156,7 @@ async def register_pg_user(
 async def create_pg_auth_session(
     session: AsyncSession,
     *,
-    user_id: uuid.UUID,
+    user_id: uuid.UUID | None,
     token_hash: str,
     role_code: str = "user",
     ttl_days: int = 7,
@@ -198,10 +198,12 @@ async def is_pg_auth_session_active(
     session: AsyncSession,
     *,
     token_hash: str,
+    require_record: bool = False,
 ) -> bool:
-    """Return True if no matching revoked/expired session record exists in PostgreSQL.
+    """Return True if the session record is unrevoked and unexpired in PostgreSQL.
 
-    Sessions recorded in identity_authentication_sessions must be unrevoked and unexpired.
+    When require_record is True (used for env-super-admin tokens), a missing
+    session row fails closed and returns False.
     """
 
     stmt = select(IdentityAuthenticationSession).where(
@@ -209,7 +211,7 @@ async def is_pg_auth_session_active(
     )
     record = (await session.execute(stmt)).scalar_one_or_none()
     if record is None:
-        return True
+        return not require_record
     if record.revoked_at is not None:
         return False
     return record.expires_at > datetime.now(UTC)

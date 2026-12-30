@@ -184,6 +184,13 @@ async def admin_login(
         _set_admin_cookie(response, token, request)
         if session_factory is not None:
             async with session_factory() as db_session:
+                await create_pg_auth_session(
+                    db_session,
+                    user_id=None,
+                    token_hash=hash_token(token),
+                    role_code="super_admin",
+                    ttl_days=1,
+                )
                 await record_pg_audit(
                     db_session,
                     actor_type="admin",
@@ -333,7 +340,7 @@ async def admin_logout(
         claims = await get_current_admin_claims(request)
         if session_factory is not None:
             async with session_factory() as db_session:
-                if raw_token and claims.subject_id != "env-super-admin":
+                if raw_token:
                     await revoke_pg_auth_session(db_session, token_hash=hash_token(raw_token))
                 await record_pg_audit(
                     db_session,

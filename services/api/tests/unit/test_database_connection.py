@@ -10,9 +10,12 @@ from theervu.core.database_connection import (
 )
 
 
-def test_database_engine_is_not_created_without_database_url() -> None:
+def test_database_engine_is_not_created_without_database_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Verify that no engine is created when the database URL is absent."""
 
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     settings = ApplicationSettings(_env_file=None)
 
     engine = create_database_engine(settings)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 from sqlalchemy import text
 
@@ -26,12 +28,13 @@ async def test_postgresql_dev_database_connected_and_migrated() -> None:
     try:
         async with session_factory() as session:
             db_name = (await session.execute(text("SELECT current_database()"))).scalar_one()
-            assert db_name == "theervu_dev"
+            expected_db = os.getenv("EXPECTED_TEST_DATABASE", "theervu_dev")
+            assert db_name == expected_db
 
             rev = (
                 await session.execute(text("SELECT version_num FROM alembic_version"))
             ).scalar_one()
-            assert rev == "0001_initial_schema"
+            assert rev == "0002_nullable_session_user"
 
             table_count = (
                 await session.execute(
